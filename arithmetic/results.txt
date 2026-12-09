@@ -1,0 +1,13 @@
+test_arbitrary_accumulator (test_circuit.CircuitTests.test_arbitrary_accumulator) ... ok
+test_exact_clifford_t (test_circuit.CircuitTests.test_exact_clifford_t) ... ok
+test_large_sample (test_circuit.CircuitTests.test_large_sample) ... ok
+test_permutation_and_cleanup (test_circuit.CircuitTests.test_permutation_and_cleanup) ... ok
+test_full_permutations (test_reciprocal.ReciprocalTests.test_full_permutations) ... ok
+test_nonunit_rejected (test_reciprocal.ReciprocalTests.test_nonunit_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 10.573s
+
+OK
+10001 logical width: 12538 X/CX/CCX: 75336
+Clean forward/inverse basis cases: 5496

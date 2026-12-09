@@ -3,13 +3,23 @@ test_group_identity_and_congruence (test_congruencias.Tests.test_group_identity_
 test_joint_distribution (test_congruencias.Tests.test_joint_distribution) ... ok
 test_quotient_invariant (test_congruencias.Tests.test_quotient_invariant) ... ok
 test_recovery_and_verification (test_congruencias.Tests.test_recovery_and_verification) ... ok
+test_input_only_simulator (test_general.GeneralTests.test_input_only_simulator) ... ok
+test_powers (test_general.GeneralTests.test_powers) ... ok
+test_split_distribution (test_general.GeneralTests.test_split_distribution) ... ok
 test_every_divisor_of_square_exponent (test_orden.OrderTests.test_every_divisor_of_square_exponent) ... ok
 test_exact_budget (test_orden.OrderTests.test_exact_budget) ... ok
 test_ideal_and_classical_singleton (test_orden.OrderTests.test_ideal_and_classical_singleton) ... ok
 test_zero_signal_abstains_and_uniform_is_verified (test_orden.OrderTests.test_zero_signal_abstains_and_uniform_is_verified) ... ok
+test_faulty_multiple_is_not_an_order_certificate (test_short_phase.ShortTests.test_faulty_multiple_is_not_an_order_certificate) ... ok
+test_independent_statevectors (test_short_phase.ShortTests.test_independent_statevectors) ... ok
+test_no_aliases_give_exactly_uniform_output (test_short_phase.ShortTests.test_no_aliases_give_exactly_uniform_output) ... ok
+test_primitive_and_ambiguous (test_short_phase.ShortTests.test_primitive_and_ambiguous) ... ok
+test_verified_and_no_signal (test_short_split.ShortSplitTests.test_verified_and_no_signal) ... ok
+test_all_divisors (test_totient.TotientTests.test_all_divisors) ... ok
+test_unbalanced_and_corrupt (test_totient.TotientTests.test_unbalanced_and_corrupt) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 1.989s
+Ran 19 tests in 1.282s
 
 OK
 CRT checks: 11025

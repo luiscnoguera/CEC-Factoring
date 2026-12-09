@@ -1,3 +1,7 @@
+test_all_intervals (test_interval_linear.IntervalTests.test_all_intervals) ... ok
+test_approximation_and_bound (test_interval_linear.IntervalTests.test_approximation_and_bound) ... ok
+test_empty_and_invalid (test_interval_linear.IntervalTests.test_empty_and_invalid) ... ok
+test_exponential_width (test_interval_linear.IntervalTests.test_exponential_width) ... ok
 test_factor (test_invariants.Invariants.test_factor) ... ok
 test_group (test_invariants.Invariants.test_group) ... ok
 test_interval_product (test_invariants.Invariants.test_interval_product) ... ok
@@ -5,7 +9,7 @@ test_monic_remainder (test_invariants.Invariants.test_monic_remainder) ... ok
 test_quantum_trace_identity (test_invariants.Invariants.test_quantum_trace_identity) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.755s
+Ran 9 tests in 0.726s
 
 OK
 Complete small domains: 500

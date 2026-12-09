@@ -1,0 +1,26 @@
+{
+  "N": 10001,
+  "constant": 2,
+  "logical": {
+    "width": 12538,
+    "gates": 75336,
+    "operations": {
+      "x": 5326,
+      "ccx": 19386,
+      "cx": 50624
+    },
+    "all_to_all_depth": 2257
+  },
+  "clifford_t": {
+    "width": 12538,
+    "gates": 346740,
+    "operations": {
+      "x": 5326,
+      "h": 38772,
+      "cx": 166940,
+      "tdg": 58158,
+      "t": 77544
+    },
+    "all_to_all_depth": 7592
+  }
+}

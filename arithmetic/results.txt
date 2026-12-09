@@ -2,12 +2,18 @@ test_arbitrary_accumulator (test_circuit.CircuitTests.test_arbitrary_accumulator
 test_exact_clifford_t (test_circuit.CircuitTests.test_exact_clifford_t) ... ok
 test_large_sample (test_circuit.CircuitTests.test_large_sample) ... ok
 test_permutation_and_cleanup (test_circuit.CircuitTests.test_permutation_and_cleanup) ... ok
+test_modular (test_ntt.NTTTests.test_modular) ... ok
+test_ntt_integer (test_ntt.NTTTests.test_ntt_integer) ... ok
 test_full_permutations (test_reciprocal.ReciprocalTests.test_full_permutations) ... ok
 test_nonunit_rejected (test_reciprocal.ReciprocalTests.test_nonunit_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 10.573s
+Ran 8 tests in 13.878s
 
 OK
 10001 logical width: 12538 X/CX/CCX: 75336
 Clean forward/inverse basis cases: 5496
+modular clean forward and inverse cases 16
+NTT modular metrics {'width': 45754, 'gates': 273699, 'operations': {'x': 13582, 'cx': 177787, 'ccx': 82330}, 'all_to_all_depth': 9075}
+Karatsuba modular metrics {'width': 448, 'gates': 2537, 'operations': {'x': 246, 'ccx': 672, 'cx': 1619}, 'all_to_all_depth': 321}
+integer clean circuit cases 114

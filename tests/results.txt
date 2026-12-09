@@ -9,7 +9,7 @@ test_locate (test_temporal.TemporalTests.test_locate) ... ok
 test_wheel_and_intervals (test_temporal.TemporalTests.test_wheel_and_intervals) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 23.260s
+Ran 9 tests in 26.105s
 
 OK
 Exhaustive: 10368 blocks; 2800 with duplicate products; 82770 exact segments; 662160 reversible inputs; max 113 gates, 11 segments/block.

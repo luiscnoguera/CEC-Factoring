@@ -1,0 +1,2 @@
+{'source': 'ideal finite-grid', 'N': 1067, 'successes': 30, 'trials': 30, 'proposals': 51, 'batches': 30}
+{'source': 'uniform', 'N': 1067, 'successes': 30, 'trials': 30, 'proposals': 102, 'batches': 32}

@@ -1,0 +1,16 @@
+{'method': 'one', 'N': 35, 'uniform': False, 'success': 28, 'proposals': 30}
+{'method': 'one', 'N': 35, 'uniform': True, 'success': 19, 'proposals': 30}
+{'method': 'one', 'N': 77, 'uniform': False, 'success': 28, 'proposals': 30}
+{'method': 'one', 'N': 77, 'uniform': True, 'success': 14, 'proposals': 30}
+{'method': 'one', 'N': 143, 'uniform': False, 'success': 30, 'proposals': 30}
+{'method': 'one', 'N': 143, 'uniform': True, 'success': 10, 'proposals': 30}
+{'method': 'one', 'N': 1067, 'uniform': False, 'success': 13, 'proposals': 30}
+{'method': 'one', 'N': 1067, 'uniform': True, 'success': 8, 'proposals': 30}
+{'method': 'lll', 'N': 35, 'uniform': False, 'success': 30, 'proposals': 31}
+{'method': 'lll', 'N': 35, 'uniform': True, 'success': 30, 'proposals': 57}
+{'method': 'lll', 'N': 77, 'uniform': False, 'success': 30, 'proposals': 36}
+{'method': 'lll', 'N': 77, 'uniform': True, 'success': 30, 'proposals': 55}
+{'method': 'lll', 'N': 143, 'uniform': False, 'success': 30, 'proposals': 36}
+{'method': 'lll', 'N': 143, 'uniform': True, 'success': 30, 'proposals': 75}
+{'method': 'lll', 'N': 1067, 'uniform': False, 'success': 30, 'proposals': 52}
+{'method': 'lll', 'N': 1067, 'uniform': True, 'success': 30, 'proposals': 104}

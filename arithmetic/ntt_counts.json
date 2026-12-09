@@ -1,0 +1,10 @@
+{
+  "width": 45754,
+  "gates": 273699,
+  "operations": {
+    "x": 13582,
+    "cx": 177787,
+    "ccx": 82330
+  },
+  "all_to_all_depth": 9075
+}

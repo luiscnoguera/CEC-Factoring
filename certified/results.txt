@@ -1,0 +1,20 @@
+test_certified_initialization (test_quotient.QuotientTests.test_certified_initialization) ... ok
+test_certified_invariant (test_quotient.QuotientTests.test_certified_invariant) ... ok
+test_composition_and_rank_deficiency (test_quotient.QuotientTests.test_composition_and_rank_deficiency) ... ok
+test_compressed_view (test_quotient.QuotientTests.test_compressed_view) ... ok
+test_deficient_axis_compaction (test_quotient.QuotientTests.test_deficient_axis_compaction) ... ok
+test_fibonacci (test_quotient.QuotientTests.test_fibonacci) ... ok
+test_fourier (test_quotient.QuotientTests.test_fourier) ... ok
+test_guard (test_quotient.QuotientTests.test_guard) ... ok
+test_lifting_and_rejection (test_quotient.QuotientTests.test_lifting_and_rejection) ... ok
+test_lll_proposals (test_quotient.QuotientTests.test_lll_proposals) ... ok
+test_mixed_rank_one (test_quotient.QuotientTests.test_mixed_rank_one) ... ok
+test_partial_gcd (test_quotient.QuotientTests.test_partial_gcd) ... ok
+test_random_preimages (test_quotient.QuotientTests.test_random_preimages) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 2.894s
+
+OK
+Verified incremental scalar certificate checks: 26
+Exact preimage membership comparisons: 3680

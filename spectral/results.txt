@@ -4,7 +4,7 @@ test_order_and_bound (test_spectral.Tests.test_order_and_bound) ... ok
 test_recovery (test_spectral.Tests.test_recovery) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.259s
+Ran 4 tests in 0.347s
 
 OK
 Full distribution comparisons: 3

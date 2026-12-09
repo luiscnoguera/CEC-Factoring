@@ -1,0 +1,15 @@
+test_crt (test_congruencias.Tests.test_crt) ... ok
+test_group_identity_and_congruence (test_congruencias.Tests.test_group_identity_and_congruence) ... ok
+test_joint_distribution (test_congruencias.Tests.test_joint_distribution) ... ok
+test_quotient_invariant (test_congruencias.Tests.test_quotient_invariant) ... ok
+test_recovery_and_verification (test_congruencias.Tests.test_recovery_and_verification) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.398s
+
+OK
+CRT checks: 11025
+Exact eigenphase/congruence checks: 222771
+Joint distribution probabilities: 128
+Recursive quotient identities: 430
+Numerical recoveries: 39 joint-phase; 1 classical paths

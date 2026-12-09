@@ -5,7 +5,7 @@ test_prime_formula (resource_model.test_model.ResourceTests.test_prime_formula) 
 test_schedule (resource_model.test_model.ResourceTests.test_schedule) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.311s
+Ran 5 tests in 0.467s
 
 OK
 Bisection target cases: 125250

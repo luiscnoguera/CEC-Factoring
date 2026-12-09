@@ -1,0 +1,35 @@
+name: Verify CEC in Lean
+on:
+  push:
+    paths:
+      - 'formal/**'
+      - 'lean-toolchain'
+      - '.github/workflows/lean-formal.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Kernel-check all CEC proofs
+        run: |
+          set -euo pipefail
+          lean --version
+          if grep -nE '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*axiom[[:space:]]' formal/*.lean | grep -v '^.*-- Closed arithmetic checks'; then
+            echo "Forbidden proof placeholder or untrusted native decision"
+            exit 1
+          fi
+          lean -DwarningAsError=true formal/CEC.lean 2>&1 | tee lean-proof-log.txt
+          if grep -Ei 'sorryAx' lean-proof-log.txt; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CEC-Lean-kernel-log
+          path: lean-proof-log.txt

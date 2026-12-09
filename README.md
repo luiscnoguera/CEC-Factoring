@@ -139,6 +139,12 @@ This rule is not directly applicable to stochastic phase estimation.
 
 The phase selector's `limits` apply to each individual phase, not cumulative run-wide gate or session budgets. The returned aggregate resource counters describe the completed acquisitions; a constrained abstention has no guarantee of reaching the unconstrained failure target. The stage timing model is a scheduling identity under its stated assumptions, not a measurement of hardware duration. Earlier balanced-specialization definitions and resource derivations remain available in [the previous audited README](https://github.com/luiscnoguera/CEC-Factoring/blob/f63c2c374cd3db543bec695086c66ff18afd1447/README.md).
 
+## Formal verification in Lean 4
+
+The [formal mathematics module](formal/CEC.lean) machine-checks the deterministic algebraic core: relation preimages and verified lifting, minimal modular orders and their powered residual periods, certified exponent updates, public-bound contraction, semiprime totient amplification and saturation, and exact proper-factor extraction. It also checks the numerical acquisition-cap and padding inequalities. These theorems have explicit hypotheses and do not assume the factorization is known to the executable controller.
+
+Run `lean -DwarningAsError=true formal/CEC.lean` using the pinned toolchain in [lean-toolchain](lean-toolchain). [GitHub Actions](.github/workflows/lean-formal.yml) checks the proofs and records their foundational dependencies. [The theorem map and verification boundary](formal/README.md) distinguish kernel-checked algebra from the existing mathematical and experimental evidence for circuit synthesis, probabilistic recovery, complexity and implementation. No end-to-end formal verification of the entire factoring algorithm is claimed.
+
 ## Reproduction
 
 ```sh

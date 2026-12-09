@@ -27,8 +27,10 @@ def verify_coordinate(N,a):
 
 def phase(N,u,m,state,rng):
     y=0;ids=np.arange(N,dtype=np.int64)
-    for h in range(m):
-        c=pow(u,1<<(m-1-h),N)
+    powers = [u % N]
+    for _ in range(1, m):
+        powers.append(powers[-1] ** 2 % N)
+    for h, c in enumerate(reversed(powers)):
         rotated=np.empty_like(state);rotated[(ids*c)%N]=state
         rotated*=np.exp(-2j*np.pi*y/(1<<(h+1)))
         a=(state+rotated)/2;b=(state-rotated)/2

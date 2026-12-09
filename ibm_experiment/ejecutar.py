@@ -60,6 +60,8 @@ def submit(sampler,isa,shots,data,path,dry_run=False):
         persist(path,data)
         return None
     ys=read_measurements(result[0],data['phase_bits'])
+    if len(ys) != shots:
+        raise ValueError('unexpected number of phase readouts')
     data.update(status='completed',physical_measurements=True)
     return ys
 

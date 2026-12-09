@@ -1,4 +1,6 @@
-# CEC-Factoring V0.3 — resource model and proofs
+# Modelo de recursos y demostraciones
+
+El [dictamen unificado](../AUDITORIA.md) contiene la revisión de estas demostraciones y sus hipótesis.
 
 **Scope.** This is an analytical extension of V0.2, not a new general factoring algorithm. Its circuit kernel remains nine wires; the resource accounting admits variable width, without claiming that a wider circuit has been built. All times and noise guarantees are conditional on explicit assumptions. No hardware measurements or RSA-2048 factorization are claimed.
 

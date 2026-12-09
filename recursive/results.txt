@@ -9,7 +9,7 @@ test_ideal_and_classical_singleton (test_orden.OrderTests.test_ideal_and_classic
 test_zero_signal_abstains_and_uniform_is_verified (test_orden.OrderTests.test_zero_signal_abstains_and_uniform_is_verified) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 1.974s
+Ran 9 tests in 1.989s
 
 OK
 CRT checks: 11025

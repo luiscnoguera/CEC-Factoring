@@ -1,4 +1,4 @@
-# CEC-Factoring
+# CEC-Factoring — Quantum Existential Compaction
 
 CEC studies adaptive integer factoring with complete quantum resets between acquisition sessions. It preserves verified modular relations and classical measurement history, uses them to reduce subsequent order bounds, and returns a divisor only after exact verification. This review starts from `f63c2c374cd3db543bec695086c66ff18afd1447`.
 
@@ -56,6 +56,88 @@ F(h)&=\sum_y p(y\mid h,a)F(hy),\\
 ```
 
 The peak is componentwise. Parallel actions first need a capacity-constrained schedule. The executable implements an adaptive per-phase Pareto selector on generated circuits and explicit logical constraints, with generation and selection time measured separately. It supports an injected executor, or runs the classical reference. Unknown cost coordinates exclude plans that cannot justify a constraint. The global equation is a finite-horizon specification. A publicly computable optimal transition model and a polynomial-size global policy frontier remain open. [Scheduling and proofs](OPTIMIZATION.md) · [Review and results](RESEARCH.md)
+
+### Stage scheduling and total execution time
+
+For J sequential scheduling stages with dependency barriers, independent equal-duration circuits within each stage, serial repetitions assigned to each circuit, and no overlapping costs:
+
+```math
+\boxed{
+\begin{aligned}
+T_{\mathrm{CEC}}={}&T_{\mathrm{prep}}\\
+&+\sum_{j=1}^{J}
+\left[
+\left\lceil\frac{S_j}{P_j}\right\rceil
+R_j\tau_j+T_{c,j}+L_j
+\right]\\
+&+T_{\mathrm{verify}}.
+\end{aligned}
+}
+```
+
+If independent shots can be freely distributed among compatible processors, replace the quantum term in each stage with
+
+```math
+\left\lceil\frac{S_jR_j}{P_j}\right\rceil\tau_j.
+```
+
+Heterogeneous durations or overlapping tasks require a dependency-aware capacity-constrained schedule. Adaptive stages cannot be parallelized as though their future inputs were known in advance.
+
+```math
+\begin{aligned}
+1\le P_j&\le\lfloor Q/w_j\rfloor,\\
+A_{\mathrm{shots}}&=\sum_{j=1}^{J}S_jR_j,\\
+G_{\mathrm{total}}&=\sum_{j=1}^{J}S_jR_jG_j,\\
+D_{\mathrm{peak}}&=\max_{1\le j\le J}D_j.
+\end{aligned}
+```
+
+The gate and shot sums assume homogeneous circuits within each stage. For a purely classical execution with no quantum stages, define the peak quantum depth and total quantum gates to be zero.
+
+| Symbol | Meaning and units |
+|---|---|
+| $J$ | Number of scheduling stages, including retries and unsuccessful attempts. |
+| $S_j$ | Independent circuit instances in stage j, before shot repetitions. |
+| $R_j$ | Shot repetitions per circuit. Stochastic phase samples are independent data, not majority votes on a deterministic bit. |
+| $P_j$ | Achievable parallel capacity, also constrained by connectivity, mapping, control electronics and hardware availability. |
+| $Q,w_j$ | Available qubits and qubits required per circuit, including ancillas and error-correction overhead where applicable; both measured in the same class of qubits. |
+| $\tau_j$ | Seconds per shot, including gates, measurement, feedforward and reset assigned to that shot. |
+| $T_{\mathrm{prep}}$ | Initial classical preprocessing and data construction time, in seconds. |
+| $T_{c,j}$ | Classical reconstruction, arithmetic and adaptation time in stage j, in seconds. |
+| $L_j$ | Additional queue, transfer, scheduling or compilation latency in seconds, excluding costs already counted elsewhere; distinct from Fermat endpoint L. |
+| $T_{\mathrm{verify}}$ | Final exact verification time, in seconds, if not counted elsewhere. |
+| $G_j,G_{\mathrm{total}}$ | Elementary gates per circuit and total executed gates, for a specified gate library. |
+| $D_j,D_{\mathrm{peak}}$ | Coherent depth per circuit and maximum coherent depth, in specified gate layers. Coherent duration can be tracked separately. |
+| $A_{\mathrm{shots}}$ | Total individual shots, not the number of IBM jobs. |
+
+### Reliability budget
+
+A conservative global error budget, for a bounded execution trajectory with conditional full-shot deviation bounds, is
+
+```math
+\boxed{
+\sum_{j=1}^{J}
+(\epsilon_j+S_jR_j\eta_j)\le\delta.
+}
+```
+
+| Symbol | Meaning |
+|---|---|
+| $\epsilon_j$ | Ideal conditional failure probability of the entire stage's reconstruction and repetition policy. |
+| $\eta_j$ | Upper bound on conditional total variation distance of a full physical shot from its ideal distribution. |
+| $\delta$ | Allowed global failure probability, including inconclusive termination. |
+
+A physical gate error rate does not directly establish η_j. For deterministic Boolean decisions with independent per-shot error bounded by p_j < 1/2, an odd number of repetitions has majority error bounded by
+
+```math
+\Pr(\mathrm{wrong\ majority})
+\le \exp[-2R_j(1/2-p_j)^2].
+```
+
+This rule is not directly applicable to stochastic phase estimation.
+
+
+The phase selector's `limits` apply to each individual phase, not cumulative run-wide gate or session budgets. The returned aggregate resource counters describe the completed acquisitions; a constrained abstention has no guarantee of reaching the unconstrained failure target. The stage timing model is a scheduling identity under its stated assumptions, not a measurement of hardware duration. Earlier balanced-specialization definitions and resource derivations remain available in [the previous audited README](https://github.com/luiscnoguera/CEC-Factoring/blob/f63c2c374cd3db543bec695086c66ff18afd1447/README.md).
 
 ## Reproduction
 

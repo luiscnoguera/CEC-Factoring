@@ -10,7 +10,7 @@ CEC studies how much classical information can survive a complete quantum reset 
 | Square-group exponent | A proper divisor of any promised composite with bounded failure. Even inputs and perfect powers admit classical exits. | [General theorem](GENERAL.md) · [Splitter](recursive/general.py). The one-acquisition extension to complete prime factorization is theoretical. |
 | Short same-base Fourier shots | Three independent shots per batch with full resets. Exact rational LLL reconstructs the order with probability greater than one half per batch. | [Proof, noise-free sampling obstruction and limits](PHASE.md) · [Verified splitter](recursive/short_split.py) |
 | Interval projection | A deterministic exact decision on a supplied public interval using at most a constant times one plus the cube of its width times the local curvature factor. | [Exact bound and comparison with Lehman and Coppersmith](INTERVAL.md) · [Implementation](invariants/interval_linear.py) |
-| Fast modular arithmetic | A shared arithmetic improvement gives subcubic logical gate count at linear logical width. | [Reversible construction and scientific baselines](COMPARISON.md) · [Classical basis specification](arithmetic/reciprocal.py). Native compilation of this construction remains open. |
+| Fast modular arithmetic | A shared arithmetic improvement gives subcubic logical gate count at linear logical width. | [Reversible construction and scientific baselines](COMPARISON.md) · [Classical basis specification](arithmetic/reciprocal.py). [Explicit reversible circuit and resource counts](arithmetic/README.md). The executable uses superlinear scratch; the theoretical linear-workspace construction and device-specific routing remain open. |
 
 For a semiprime write $E=\mathrm{lcm}(p-1,q-1)/2$. Only $N$ and the accumulated classical integer $M$ are needed to build the next phase experiment. On a correctly decoded trajectory,
 
@@ -31,7 +31,7 @@ For each fixed complete failure tolerance, with a known linear-space reversible 
 G_Q=O\bigl(n^{1+\log_2 3}\bigr),\qquad W_{\mathrm{logical}}=O(n),\qquad K=O(1).
 ```
 
-This is an arithmetic substitution available to competing algorithms. The new contribution within this framework is the interaction between accumulated partial denominators, public precision bounds and verified stopping. The preserved quadratic-multiplier bound is cubic. The arithmetical gate bound does not describe the runtime of the NumPy simulators.
+The explicit bounded-arity synthesis in [arithmetic/circuit.py](arithmetic/circuit.py) realizes subquadratic modular gate count with O(n^log₂ 3) scratch rather than the theoretical linear workspace. Its exact Clifford+T expansion is tested. The optional Qiskit translation is unrouted; physical mapping remains unverified. This is an arithmetic substitution available to competing algorithms. The new contribution within this framework is the interaction between accumulated partial denominators, public precision bounds and verified stopping. The preserved quadratic-multiplier bound is cubic. The arithmetical gate bound does not describe the runtime of the NumPy simulators.
 
 The optimization state includes full classical history whenever the noise model or decoder needs it. For each action, expected time, work and failure probability compose by conditional expectation; worst-case coherent depth and width compose by maxima over successors after accounting for parallel allocation. The achievable resource vectors form a Pareto frontier. [Formal recursion and information assumptions](OPTIMIZATION.md)
 
@@ -45,6 +45,7 @@ python -m recursive.short_split 1067
 python -m unittest discover -s recursive -v
 python -m unittest discover -s invariants -v
 python -m unittest discover -s arithmetic -v
+python -m arithmetic.circuit 10001 2
 ~~~
 
 With seed 2026, the totient controller verified 11 times 97 after one 25-bit phase shot. The short splitter recovered a squared-base order of 240 from three fresh shots and verified the divisor 11. These small controls exercise different paths. For a public order bound of $2^{128}$ the three-shot schedule uses 183 phase bits per shot versus 256 before padding for the full-precision rational decoder. At $2^{16}$ the corresponding figures are 33 and 32; the short schedule need not save any depth on small instances. The cap on attempts and the complete classical decoder must be included when comparing success probabilities and total work.

@@ -1,0 +1,18 @@
+test_factor (test_invariants.Invariants.test_factor) ... ok
+test_group (test_invariants.Invariants.test_group) ... ok
+test_interval_product (test_invariants.Invariants.test_interval_product) ... ok
+test_monic_remainder (test_invariants.Invariants.test_monic_remainder) ... ok
+test_quantum_trace_identity (test_invariants.Invariants.test_quantum_trace_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.467s
+
+OK
+Complete small domains: 500
+Group-order identities: 11664
+Exact interval products and predicates: 1200
+Monic division over composite rings: 150
+Analytical permutation trace checks: 1932
+Prefix invariant: [(51, 0), (76, 1), (64, 0), (70, 0), (73, 1), (72, 0)] factor pair: (73, 137)
+Group invariant: [(8, 0), (12, 1), (10, 1), (9, 1)] first event: (9, 73)
+Counterexample base -1: (2, 10001)

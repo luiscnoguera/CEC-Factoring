@@ -1,4 +1,20 @@
-# CEC-Factoring — V0.5 arithmetic invariants
+# CEC-Factoring — V0.6 variable-width spectral invariants
+
+**Architecture policy: no fixed qubit-width limit.** Register width, arithmetic ancillas, coherent depth, independent sessions and total execution costs are explicit design parameters. The original nine-wire CRT kernel is a historical small-width experiment, not a project-wide requirement or a physical hardware guarantee.
+
+## Variable-width spectral invariants (V0.6)
+
+The [spectral module](spectral/README.md) proves the group-order quotient identity and, for a promised product of two distinct odd primes, the public bound ord_N(a^K) < N/4 for even K. Iterative phase estimation recycles a control qubit while retaining an n-wire work register within each sample. The classical controller accumulates denominator LCMs across fully reset sessions, verifies the lifted order multiple and checks the factor pair. No known order or factors are supplied to the simulator or controller.
+
+```sh
+python -m pip install -r spectral/requirements.txt
+python -m unittest discover -s spectral -v
+python spectral/spectral.py
+```
+
+All four new local tests passed, including 10,104 order/bound checks, three complete distribution comparisons against independent Fourier calculations, and 12 seeded small-semiprime recoveries. For N=10001, 10403, 9797 and 9991, the guaranteed phase precision changes from 27 to 23 bits, with 15 abstract register wires (plus arithmetic ancillas in a gate realization). Each default-seed example used two complete phase samples. The bound and accumulation theorem are proved; stronger uniform order compression remains open. An explicit counterexample theorem rules out strict reduction by a fixed K for every input.
+
+This is an ideal statevector simulation of abstract controlled modular permutations, not a compiled physical arithmetic circuit, a new asymptotic factoring speedup, or an efficient interval oracle. No noisy hardware results are claimed. See [proofs, scope and references](spectral/README.md), [source](spectral/spectral.py) and [tests](spectral/test_spectral.py).
 
 ## Arithmetic invariants extension (V0.5)
 
@@ -27,7 +43,7 @@ python -m demo.run 10001 --known-composite --ibm
 
 The second run requests your IBM API key privately. The ideal route uses seven bisection queries and 28 circuits including two controls. With 101 shots per circuit, that route would request 2,828 shots across four groups; actual hardware behavior remains untested. This demo is restricted to integers 4–20,000 and does not establish a quantum speedup.
 
-V0.3 adds a proved resource-accounting layer to the V0.2 factoring prototype below. See [mathematical proofs and assumptions](resource_model/PROOFS.md), [resource model](resource_model/model.py), and [regression tests](resource_model/test_model.py). The model supports variable circuit width; only the existing nine-wire kernel is implemented. It does not prove a general efficient interval oracle or a quantum speedup.
+V0.3 adds a proved resource-accounting layer to the V0.2 factoring prototype below. See [mathematical proofs and assumptions](resource_model/PROOFS.md), [resource model](resource_model/model.py), and [regression tests](resource_model/test_model.py). The model supports variable circuit width; V0.2's nine-wire kernel remains a baseline, and V0.6 adds a variable-width spectral simulator. It does not prove a general efficient interval oracle or a quantum speedup.
 
 From the repository root:
 
@@ -40,7 +56,7 @@ The five resource-model tests passed locally, covering 125,250 bisection target 
 
 ## V0.2 baseline (preserved)
 
-Research prototype: bounded existential integer factoring with nine-qubit reversible CRT segments. Extends CEC-Factor V0.1. The mathematical result is exact in the ideal gate model; the implementation is not a polynomial-time factoring algorithm, not a demonstrated quantum speedup, and not a practical RSA attack. No physical hardware execution is claimed.
+Historical baseline: bounded existential integer factoring with nine-qubit reversible CRT segments (not a project-wide limit). Extends CEC-Factor V0.1. The mathematical result is exact in the ideal gate model; the implementation is not a polynomial-time factoring algorithm, not a demonstrated quantum speedup, and not a practical RSA attack. No physical hardware execution is claimed.
 
 ## Quick start
 

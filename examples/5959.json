@@ -1,0 +1,62 @@
+{
+  "decision": 1,
+  "factor": [
+    59,
+    101
+  ],
+  "trace": [
+    {
+      "interval": [
+        2,
+        40
+      ],
+      "decision": 0,
+      "executions_total": 11
+    },
+    {
+      "interval": [
+        40,
+        59
+      ],
+      "decision": 0,
+      "executions_total": 20
+    },
+    {
+      "interval": [
+        59,
+        68
+      ],
+      "decision": 1,
+      "executions_total": 35
+    },
+    {
+      "interval": [
+        59,
+        63
+      ],
+      "decision": 1,
+      "executions_total": 50
+    },
+    {
+      "interval": [
+        59,
+        61
+      ],
+      "decision": 1,
+      "executions_total": 65
+    },
+    {
+      "interval": [
+        59,
+        60
+      ],
+      "decision": 1,
+      "executions_total": 79
+    }
+  ],
+  "N": 5959,
+  "interval_queries": 6,
+  "blocks": 19,
+  "segment_evaluations": 79,
+  "model": "exact ideal simulation"
+}

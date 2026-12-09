@@ -1,5 +1,15 @@
-Local rerun, 8 December 2026
-Ran 8 tests in 22.839s
+test_exhaustive_blocks (test_factor.TestFactor.test_exhaustive_blocks) ... ok
+test_large_controls (test_factor.TestFactor.test_large_controls) ... ok
+test_limits_and_readout (test_factor.TestFactor.test_limits_and_readout) ... ok
+test_search (test_factor.TestFactor.test_search) ... ok
+test_circuits (test_temporal.TemporalTests.test_circuits) ... ok
+test_close_family (test_temporal.TemporalTests.test_close_family) ... ok
+test_locate (test_temporal.TemporalTests.test_locate) ... ok
+test_wheel_and_intervals (test_temporal.TemporalTests.test_wheel_and_intervals) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 24.470s
+
 OK
 Exhaustive: 10368 blocks; 2800 with duplicate products; 82770 exact segments; 662160 reversible inputs; max 113 gates, 11 segments/block.
 33-bit known composite, narrow interval: 4 queries, 107 segments, verified.

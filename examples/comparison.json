@@ -1,0 +1,67 @@
+[
+  {
+    "N": 5959,
+    "baseline_queries": 6,
+    "baseline_blocks": 19,
+    "baseline_segments": 79,
+    "temporal_queries": 1,
+    "temporal_blocks": 1,
+    "temporal_segments": 6,
+    "factors": [
+      59,
+      101
+    ]
+  },
+  {
+    "N": 8051,
+    "baseline_queries": 7,
+    "baseline_blocks": 25,
+    "baseline_segments": 44,
+    "temporal_queries": 1,
+    "temporal_blocks": 1,
+    "temporal_segments": 3,
+    "factors": [
+      83,
+      97
+    ]
+  },
+  {
+    "N": 10403,
+    "baseline_queries": 7,
+    "baseline_blocks": 28,
+    "baseline_segments": 38,
+    "temporal_queries": 1,
+    "temporal_blocks": 1,
+    "temporal_segments": 3,
+    "factors": [
+      101,
+      103
+    ]
+  },
+  {
+    "N": 1010707,
+    "baseline_queries": 10,
+    "baseline_blocks": 106,
+    "baseline_segments": 278,
+    "temporal_queries": 3,
+    "temporal_blocks": 13,
+    "temporal_segments": 44,
+    "factors": [
+      101,
+      10007
+    ]
+  },
+  {
+    "N": 5048027,
+    "baseline_queries": 11,
+    "baseline_blocks": 523,
+    "baseline_segments": 786,
+    "temporal_queries": 3,
+    "temporal_blocks": 5,
+    "temporal_segments": 35,
+    "factors": [
+      1009,
+      5003
+    ]
+  }
+]

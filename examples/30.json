@@ -1,0 +1,30 @@
+{
+  "decision": 1,
+  "factor": [
+    2,
+    15
+  ],
+  "trace": [
+    {
+      "interval": [
+        2,
+        4
+      ],
+      "decision": 1,
+      "executions_total": 6
+    },
+    {
+      "interval": [
+        2,
+        3
+      ],
+      "decision": 1,
+      "executions_total": 12
+    }
+  ],
+  "N": 30,
+  "interval_queries": 2,
+  "blocks": 2,
+  "segment_evaluations": 12,
+  "model": "exact ideal simulation"
+}

@@ -1,0 +1,30 @@
+{
+  "decision": 1,
+  "factor": [
+    59,
+    101
+  ],
+  "trace": [
+    {
+      "interval": [
+        0,
+        5
+      ],
+      "decision": 1,
+      "positive_window": [
+        0,
+        1
+      ],
+      "executions_total": 6
+    }
+  ],
+  "route": "fermat-wheel",
+  "initial_ranks": 10,
+  "N": 5959,
+  "interval_queries": 1,
+  "blocks": 1,
+  "segment_evaluations": 6,
+  "positions": 1,
+  "cache_hits": 0,
+  "model": "exact ideal simulation"
+}

@@ -1,0 +1,10 @@
+{
+  "decision": 0,
+  "factor": null,
+  "trace": [],
+  "N": 97,
+  "interval_queries": 1,
+  "blocks": 2,
+  "segment_evaluations": 2,
+  "model": "exact ideal simulation"
+}

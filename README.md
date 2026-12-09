@@ -1,12 +1,55 @@
 # CEC-Factoring — Quantum Existential Compaction
 
-**Compact the mathematical domain, extract information through quantum interference, retain it classically, and adapt the next independent quantum session.**
+CEC studies how much classical information can survive a complete quantum reset during factoring, and how that information changes the cost of the next circuit. The new reference implementations cover arbitrary distinct odd semiprimes and verified splitting of general composites. All numerical runs in this branch use classical simulators. No physical advantage over the leading factoring algorithms has been demonstrated.
 
-CEC is an experimental factoring framework combining existential decisions, adaptive bisection, modular arithmetic, group invariants and quantum order estimation. The interval route provides small exact circuit controls. The spectral route gives an ideal polynomial-time quantum algorithm under the promise that N is the product of distinct odd primes p and q with p < q < 2p. Its classical numerical simulation uses exponential memory. Physical and end-to-end advantages over leading quantum factoring algorithms remain open.
+## Results and executable methods
 
-**Independent audit result:** the recursive spectral route requires only one phase estimate per session. A correctly reconstructed partial denominator restricts the sum of the factors through Euler's totient. At fixed failure tolerance, a constant number of sessions suffices in the worst case over promised inputs. With quadratic-cost reversible modular multiplication, the ideal gate upper bound is cubic in the input bit length. See [the independent scientific audit](AUDITORIA.md) for proofs, prior art, adversarial controls and limitations.
+| Method | Guarantee | Evidence and limits |
+|---|---|---|
+| Totient quotient | One phase per session. Any distinct odd semiprime, regardless of factor ratio. Constant ideal session cap at fixed error. | [Proof and optimization model](OPTIMIZATION.md) · [Controller](recursive/totient.py) |
+| Square-group exponent | A proper divisor of any promised composite with bounded failure. Even inputs and perfect powers admit classical exits. | [General theorem](GENERAL.md) · [Splitter](recursive/general.py). The one-acquisition extension to complete prime factorization is theoretical. |
+| Short same-base Fourier shots | Three independent shots per batch with full resets. Exact rational LLL reconstructs the order with probability greater than one half per batch. | [Proof, noise-free sampling obstruction and limits](PHASE.md) · [Verified splitter](recursive/short_split.py) |
+| Interval projection | A deterministic exact decision on a supplied public interval using at most a constant times one plus the cube of its width times the local curvature factor. | [Exact bound and comparison with Lehman and Coppersmith](INTERVAL.md) · [Implementation](invariants/interval_linear.py) |
+| Fast modular arithmetic | A shared arithmetic improvement gives subcubic logical gate count at linear logical width. | [Reversible construction and scientific baselines](COMPARISON.md) · [Classical basis specification](arithmetic/reciprocal.py). Native compilation of this construction remains open. |
 
-## CEC master equation
+For a semiprime write $E=\mathrm{lcm}(p-1,q-1)/2$. Only $N$ and the accumulated classical integer $M$ are needed to build the next phase experiment. On a correctly decoded trajectory,
+
+```math
+\begin{aligned}
+M&\mid E, & D&=2M\gcd(2M,N-1), & z&=\varphi(N)/D,\\
+z_{\min}&=\left\lceil\frac{\lceil 2N/3\rceil-2}{D}\right\rceil,
+&z_{\max}&=\left\lfloor\frac{N+1-2\lceil\sqrt N\rceil}{D}\right\rfloor,
+&E/M&\le z_{\max}.
+\end{aligned}
+```
+
+At saturation $M=E$ gives $D=\varphi(N)$ and $z=1$. Checking a candidate requires an integer square root and exact multiplication. A new denominator $s$ divides the residual exponent; updating $M$ to $Ms$ reduces the residual exponent by exactly $s$, the represented candidate count to at most $\lceil C/s\rceil$, and the public upper bound to at most $\lfloor z_{\max}/s\rfloor$. Saturation and the terminal verification require no balance assumption.
+
+For each fixed complete failure tolerance, with a known linear-space reversible Karatsuba multiplier and bounded-arity gates,
+
+```math
+G_Q=O\bigl(n^{1+\log_2 3}\bigr),\qquad W_{\mathrm{logical}}=O(n),\qquad K=O(1).
+```
+
+This is an arithmetic substitution available to competing algorithms. The new contribution within this framework is the interaction between accumulated partial denominators, public precision bounds and verified stopping. The preserved quadratic-multiplier bound is cubic. The arithmetical gate bound does not describe the runtime of the NumPy simulators.
+
+The optimization state includes full classical history whenever the noise model or decoder needs it. For each action, expected time, work and failure probability compose by conditional expectation; worst-case coherent depth and width compose by maxima over successors after accounting for parallel allocation. The achievable resource vectors form a Pareto frontier. [Formal recursion and information assumptions](OPTIMIZATION.md)
+
+## Reproduce the new results
+
+~~~sh
+python -m pip install -r spectral/requirements.txt
+export OPENBLAS_NUM_THREADS=1
+python -m recursive.totient 1067
+python -m recursive.short_split 1067
+python -m unittest discover -s recursive -v
+python -m unittest discover -s invariants -v
+python -m unittest discover -s arithmetic -v
+~~~
+
+With seed 2026, the totient controller verified 11 times 97 after one 25-bit phase shot. The short splitter recovered a squared-base order of 240 from three fresh shots and verified the divisor 11. These small controls exercise different paths. For a public order bound of $2^{128}$ the three-shot schedule uses 183 phase bits per shot versus 256 before padding for the full-precision rational decoder. At $2^{16}$ the corresponding figures are 33 and 32; the short schedule need not save any depth on small instances. The cap on attempts and the complete classical decoder must be included when comparing success probabilities and total work.
+
+## Audited balanced specialization and scheduling equations
 
 CEC models factoring as an adaptive sequence of algebraic transformations and independent quantum sessions, preserving only classical information between complete sessions. Its objective is to optimize the candidate domain, coherent workload, circuit width, reliability and total execution time together. **There is no fixed qubit-width limit.**
 

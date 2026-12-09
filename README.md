@@ -1,5 +1,17 @@
 # CEC-Factoring — V0.3 resource model
 
+## Quick experimental demo (V0.4)
+
+Try a complete small-number experiment using an exact simulator or IBM Quantum. See [Spanish quick-start, mathematical protocol and limitations](demo/README.md).
+
+```sh
+python -m demo.run 10001 --known-composite
+python -m pip install -r requirements-ibm.txt
+python -m demo.run 10001 --known-composite --ibm
+```
+
+The second run requests your IBM API key privately. The ideal route uses seven bisection queries and 28 circuits including two controls. With 101 shots per circuit, that route would request 2,828 shots across four groups; actual hardware behavior remains untested. This demo is restricted to integers 4–20,000 and does not establish a quantum speedup.
+
 V0.3 adds a proved resource-accounting layer to the V0.2 factoring prototype below. See [mathematical proofs and assumptions](resource_model/PROOFS.md), [resource model](resource_model/model.py), and [regression tests](resource_model/test_model.py). The model supports variable circuit width; only the existing nine-wire kernel is implemented. It does not prove a general efficient interval oracle or a quantum speedup.
 
 From the repository root:

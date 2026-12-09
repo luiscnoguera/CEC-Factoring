@@ -1,0 +1,60 @@
+# CEC-Factoring — temporal compaction, V0.2
+
+Research prototype: bounded existential integer factoring with nine-qubit reversible CRT segments. Extends CEC-Factor V0.1. The mathematical result is exact in the ideal gate model; the implementation is not a polynomial-time factoring algorithm, not a demonstrated quantum speedup, and not a practical RSA attack. No physical hardware execution is claimed.
+
+## Quick start
+
+Python 3.10+; the ideal simulator uses only the standard library.
+
+```sh
+git clone https://github.com/luiscnoguera/CEC-Factoring.git
+cd CEC-Factoring
+python -m unittest discover -s tests -v
+python -m cec_factor.compact 5959 --known-composite
+python -m cec_factor 5959 --known-composite
+python -m cec_factor.compact 97
+python -m cec_factor.compact 5959 --interval 2 78
+python -m cec_factor.compact 5959 --export-a 80 --output examples/fermat_positive
+python -m cec_factor.compact 5959 --export-a 78 --output examples/fermat_negative
+```
+
+Intervals are half-open [lo,hi) inside [2,isqrt(N)+1). The composite promise is only valid for the full domain. The output contains a verified nontrivial factor pair, not necessarily prime factors. JSON null means inconclusive, including an exhausted execution budget. Counters distinguish interval queries, blocks, candidate positions and segment evaluations. A hardware negative is not an exact certificate.
+
+## Mathematical basis
+
+For odd N and an odd factor d with 3 <= d <= sqrt(N), the corresponding Fermat coordinate is a=(d+N/d)/2, b=(N/d-d)/2. Conversely, a^2-b^2=N with 1<a-b<=sqrt(N) gives a nontrivial factor. The map g(d)=(d+N/d)/2 decreases on the positive interval d<=sqrt(N). If l,u are the smallest and largest odd integers in the requested divisor interval, all possible Fermat coordinates lie in [max(ceil(sqrt(N)),ceil(g(u))),floor(g(l))+1). Conversely every square difference in this integer interval gives an odd factor in [l,u], because g is strictly decreasing there. Empty odd intervals yield no candidates. Even inputs use the exact factor 2 or the baseline for restricted intervals.
+
+For each pairwise coprime modulus in (64,3,5,7,11,13), retain only classes a for which a^2-N is a square modulo that modulus. All genuine square differences survive. CRT combines the local classes into sorted residues r_0,...,r_(s-1) modulo W=64*3*5*7*11*13. Rank(x)=floor(x/W)*s + count(r_j < x mod W) counts allowed nonnegative integers strictly below x, and value(i)=W*floor(i/s)+r_(i mod s) inverts the rank. Consequently an entire interval can be transformed without enumerating the rejected positions. These necessary congruences do not certify existence. A fixed wheel has constant period and does not change an exponential worst-case search into a polynomial one.
+
+For a block of up to four surviving a values, let b=floor(sqrt(a^2-N)). The residual R=a^2-N-b^2 lies in [0,2b]; exact zero is equivalent to a valid factorization. Set H=max(4,2*max(b)). Choose distinct primes with product M>H+4. Form CRT words for R using local modular operations. Duplicate words can be replaced, retaining their first occurrence; missing/duplicate slots receive distinct dummy values H+j+1. Since all real residues lie in [0,H] and all dummies lie in (H,M), none of the dummies is zero modulo M. All four words are distinct. A block is positive exactly when one word equals the zero word. This is target-independent deduplication, not a final truth table; however, the integer roots and modular arithmetic already make classical verification cheap.
+
+Expand all words into binary residue coordinates. Greedy partition refinement chooses at most three anchors distinguishing the four slots, independently of the target. Every segment tests those anchors plus one remaining bit (or anchors alone if none remain). Each segment has at most one mark and every positive segment must identify the same anchor slot. Thus the AND of all segment answers is exactly block existence, and the OR across all blocks is exactly interval existence.
+
+## Reversible circuit
+
+Two index qubits, four flags, two clean work qubits and one output. Each local equality bit is represented by the two-input algebraic normal form and computed with at most four X/CX/CCX gates. Compute up to four flags, toggle the output with their conjunction using at most five Toffolis, then uncompute. Oracle width nine; at most 37 gates per oracle. Prepare uniform superposition, apply the oracle, Z on output, uncompute the oracle, apply diffusion and compute the oracle once more. For four indices and one marked slot, the phase-flipped amplitudes have mean 1/4, so diffusion produces the marked basis state; with no mark the uniform state stays uniform up to phase. The output bit is exact in both cases. Total <=125 abstract gates plus measurement before hardware decomposition and routing.
+
+## Bisection, complexity and limitations
+
+For a true positive among m ranks, query the left half and retain it if positive, otherwise retain the right half. A positive scan also returns its positive subblock (not the witness), reducing the retained interval to at most four ranks. Each iteration preserves existence and decreases the interval by at least half. Thus at most ceil(log2(m)) additional existence queries suffice. This is NOT a bound on physical circuit executions: each query may scan many blocks. The rank domain in Fermat coordinates may be larger than the divisor domain. In the baseline divisor domain, the corresponding bound is ceil(n/2) existence queries for an n-bit known composite. The temporal variant has O(log N) existence queries but potentially exponentially many candidate positions; a fixed modular wheel does not eliminate this obstruction.
+
+Special family N=p(p+2), odd p>=3: ceil(sqrt(N))=p+1, and the first Fermat residual is zero with b=1. The implementation's singleton first block needs only a constant residual bound and constant circuit count, regardless of the bit length. For this family the classical identity p=sqrt(N+1)-1 is already a trivial solution. No claim is made for general RSA moduli or balanced random semiprimes.
+
+## Reproducibility
+
+V0.1: 10,368 blocks, 82,770 exact circuit simulations, 662,160 clean oracle inputs. V0.2: 3,214 interval-mapping checks, 7,800 local wheel checks, 321 exact segment simulations, 2,568 clean oracle inputs, 297 complete small-input searches. Six synthetic close-factor controls from 64 to 2048 bits each used one interval query and three segments. All eight unit tests passed locally. See tests/ and the automated reproduction workflow. The comparison program reports actual ideal segment counts rather than wall-clock speedups.
+
+## Optional IBM Quantum
+
+```sh
+python -m pip install -r requirements-ibm.txt
+# Set IBM_QUANTUM_API_KEY and, if needed, IBM_QUANTUM_INSTANCE
+# privately in your local environment, or configure a saved account.
+python -m cec_factor.compact 5959 --known-composite --ibm --shots 100 --max-jobs 20
+```
+
+The adapter is experimental and has not been validated on a live SDK or backend. Check installed Runtime compatibility. Never commit credentials. The job limit caps segment evaluations; every submission has a fresh shot batch. Majority voting and optional agreement threshold do not correct systematic or correlated errors. Final factors are independently verified with exact arithmetic; noisy negatives are statistical. Nine circuit wires do not imply nine reliable error-corrected logical qubits or guaranteed hardware success.
+
+## Prior art and scope
+
+Fermat difference of squares, CRT, quadratic-residue sieves, and Grover search are established mathematics. For quantum factoring see Shor (https://arxiv.org/abs/quant-ph/9508027) and Beauregard (https://arxiv.org/abs/quant-ph/0205095). This project is a reproducible small-width research construction, not a claim of novelty of these primitives. The remaining open research task is an efficient arithmetic interval decision, including the classical preparation cost.

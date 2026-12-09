@@ -374,9 +374,9 @@ theorem nontrivial_square_root_factor (N x : Nat)
     exact ⟨(x*x)/N, by omega⟩
   have hgpos : 0 < Nat.gcd N (x-1) :=
     Nat.gcd_pos_of_pos_left _ (by omega)
-  have hglt : Nat.gcd N (x-1) < N :=
-    Nat.lt_of_le_of_lt (Nat.gcd_le_right N (show 0 < x-1 by omega))
-      (show x-1 < N by omega)
+  have hgle : Nat.gcd N (x-1) ≤ x-1 :=
+    Nat.le_of_dvd (show 0 < x-1 by omega) (Nat.gcd_dvd_right N (x-1))
+  have hglt : Nat.gcd N (x-1) < N := by omega
   have hgn : Nat.gcd N (x-1) ≠ 1 := by
     intro h
     have hd := (Nat.dvd_gcd_mul_iff_dvd_mul

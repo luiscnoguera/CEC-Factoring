@@ -1,6 +1,14 @@
-# CEC-Factoring — V0.6 variable-width spectral invariants
+# CEC-Factoring — V0.7 recursive spectral congruences
 
 **Architecture policy: no fixed qubit-width limit.** Register width, arithmetic ancillas, coherent depth, independent sessions and total execution costs are explicit design parameters. The original nine-wire CRT kernel is a historical small-width experiment, not a project-wide requirement or a physical hardware guarantee.
+
+## Recursive spectral congruences (V0.7)
+
+[Proof, complexity and reproduction](recursive/README.md). For promised odd distinct semiprimes p<q<2p, correct accumulated congruences d=c+Mk reduce the exponent of the square-group image to Lambda/M. A joint phase pair gives a new residue class and shrinks the domain; whole-register reset is valid between pairs, not within a pair. For fixed failure tolerance and ideal quadratic-cost reversible modular multiplication, the proven bound is **O(n³ log n) quantum gates**, with O(log n) pairs and O(n) controlled modular multiplications per pair. This is a gate-count bound under stated hypotheses, not physical runtime, a new quantum advantage, or an efficient arbitrary-interval oracle.
+
+    python -m pip install -r spectral/requirements.txt
+    python -m unittest discover -s recursive -v
+    python recursive/congruencias.py 31877 --seed 11
 
 ## IBM Quantum experimental integration (V0.6)
 

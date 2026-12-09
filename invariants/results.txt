@@ -5,7 +5,7 @@ test_monic_remainder (test_invariants.Invariants.test_monic_remainder) ... ok
 test_quantum_trace_identity (test_invariants.Invariants.test_quantum_trace_identity) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.766s
+Ran 5 tests in 0.382s
 
 OK
 Complete small domains: 500

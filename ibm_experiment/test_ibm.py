@@ -31,6 +31,16 @@ class OfflineTests(unittest.TestCase):
             saved=json.loads(path.read_text())
             self.assertFalse(saved['verified']);self.assertFalse(saved['physical_measurements'])
             self.assertIsNone(saved['factor_pair'])
+    def test_truncated_readout(self):
+        sampler = Mock()
+        job = sampler.run.return_value
+        job.job_id.return_value = 'mock-job'
+        job.result.return_value = [SimpleNamespace(data=SimpleNamespace(
+            phase=SimpleNamespace(get_bitstrings=lambda: ['0001'])))]
+        with tempfile.TemporaryDirectory() as t:
+            with self.assertRaisesRegex(ValueError, 'number of phase readouts'):
+                submit(sampler, 'isa', 2, {'phase_bits': 4}, Path(t)/'out.json')
+
     def test_sdk_compile(self):
         from qiskit.providers.fake_provider import GenericBackendV2
         from qiskit.transpiler import generate_preset_pass_manager

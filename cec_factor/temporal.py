@@ -130,7 +130,8 @@ class Temporal:
         if known_composite and (lo,hi)!=(2,end):raise ValueError('promise requires full domain')
         if N%2==0:
             if lo<=2<hi:return {'decision':1,'factor':[2,N//2],'trace':[],'route':'even'}
-            s=Search(N,self.evaluator,self.max_segments);r=s.locate(lo,hi) if lo<hi else {'decision':0,'factor':None,'trace':[]}
+            remaining = None if self.max_segments is None else max(0, self.max_segments-self.executions)
+            s=Search(N,self.evaluator,remaining);r=s.locate(lo,hi) if lo<hi else {'decision':0,'factor':None,'trace':[]}
             self.queries+=s.queries;self.blocks+=s.blocks;self.executions+=s.executions
             return dict(r,route='baseline-even')
         lo,hi=rank_bounds(N,lo,hi);initial=hi-lo;trace=[]

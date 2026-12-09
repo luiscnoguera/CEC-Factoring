@@ -1,4 +1,6 @@
-# V0.6 — variable-width spectral invariants
+# Estimación iterativa de orden
+
+El [dictamen unificado](../AUDITORIA.md) contiene la revisión de estas demostraciones y sus hipótesis.
 
 ## Scope and architecture
 

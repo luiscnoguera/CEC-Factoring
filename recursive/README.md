@@ -1,4 +1,6 @@
-# V0.7 — recursive spectral congruences
+# Congruencias espectrales conjuntas
+
+El [dictamen unificado](../AUDITORIA.md) contiene la revisión de estas demostraciones y sus hipótesis.
 
 Scope: promised N=pq, distinct odd primes p<q<2p. Ideal quantum gate model only; not a new asymptotic advantage over known quantum factoring. No fixed width cap. The implementation is an exponential-memory numerical statevector reference, not an efficient classical simulator or a compiled physical circuit.
 

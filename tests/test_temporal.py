@@ -6,6 +6,12 @@ from cec_factor.quantum import circuit, exact_probability, oracle, apply_basis, 
 from cec_factor.factor import Search
 
 class TemporalTests(unittest.TestCase):
+    def test_even_restricted_calls_share_budget(self):
+        search = Temporal(30, max_segments=1)
+        search.locate(lo=3, hi=5)
+        search.locate(lo=3, hi=5)
+        self.assertEqual(search.executions, 1)
+
     def test_wheel_and_intervals(self):
         checks=0
         for N in range(5,160,2):

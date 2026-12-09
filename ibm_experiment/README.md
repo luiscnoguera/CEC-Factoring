@@ -1,4 +1,4 @@
-# CEC V0.6 — IBM Quantum experimental integration
+# Integración experimental con IBM Quantum
 
 Published after documentation review, not a live hardware validation. No project-wide qubit limit.
 
@@ -41,7 +41,7 @@ Para y<N y 0<k<N, la suma modular controlada marca y>=N-k, suma k módulo 2^n, r
 
 Para 10001 el modelo de ruido es por bloque abstracto: Z en el control, Pauli aleatorio en el registro, preparación y lectura imperfectas con feedback. Para circuitos pequeños, la simulación aplica fallos Pauli a operandos de X/MCX abstractas, no puertas nativas. No modela T1/T2, crosstalk, fugas ni calibraciones IBM; H y rotaciones son ideales. Las tasas de ambos modelos no son directamente comparables. En 30 intentos de 12 muestras para 10001, se obtuvieron 30/30 ideal, 30/30 ruido bajo, 25/30 moderado, 10/30 alto, y 9/30 con mediciones uniformes aleatorias. Los parámetros exactos están en ruido.py. El control aleatorio es esencial: el posprocesamiento puede encontrar factores fortuitamente; un factor válido no basta para demostrar interferencia ni ventaja cuántica. No se ha demostrado compactación temporal general.
 
-## API oficial revisada (8 diciembre 2026)
+## API oficial revisada (diciembre de 2026)
 
 - https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/initialize-account
 - https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/execute-dynamic-circuits
@@ -50,4 +50,4 @@ Para 10001 el modelo de ruido es por bloque abstracto: Z en el control, Pauli al
 - https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.primitives.BitArray
 - https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/repetition-rate-execution
 
-The client-side Sampler (Runtime 0.50+) supports dry_run and the named phase register. Qiskit bitstrings are read with bit zero at the right. The code uses the platform channel, optional instance CRN, dynamic-circuit filters and the documented ISA pass manager. Local development could not install Qiskit or Runtime, so SDK and physical compatibility remain unverified until automated/local SDK tests and user hardware execution succeed. No job has been submitted by the author in this environment.
+La compilación local se comprobó con Qiskit 2.6.3 y Runtime 0.52.1. El dry run requiere Runtime ≥0.51 y modo job o batch en planes Flex, Premium u On-Prem. Los resultados son ficticios. No se enviaron trabajos remotos en la auditoría. [Documentación oficial](https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/dry-run-jobs)

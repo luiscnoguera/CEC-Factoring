@@ -1,4 +1,19 @@
-# CEC-Factoring — V0.3 resource model
+# CEC-Factoring — V0.5 arithmetic invariants
+
+## Arithmetic invariants extension (V0.5)
+
+The new [invariants research module](invariants/README.md) develops an exact classical reference for the multiplicative-unit predicate, polynomial interval products over Z/NZ, and multiplicative-order thresholds. It also proves an analytical quantum trace identity with variable register width, without imposing nine qubits on future circuits.
+
+From the repository root:
+
+```sh
+python invariants/invariants.py
+python -m unittest discover -s invariants -v
+```
+
+The example N=10001 yields 73 × 137 using six prefix decisions. The order invariant, with base 2 and bound 16, finds the first nontrivial gcd event at threshold 9 (four bisection decisions after the initial existence check). A counterexample using base -1 yields N itself. The five local tests passed, including 11,664 order identities, 1,200 interval-product checks, 500 complete small domains, 150 monic-remainder checks and 1,932 analytical trace checks.
+
+See [proofs and limitations](invariants/README.md), [source](invariants/invariants.py), [tests](invariants/test_invariants.py) and [recorded results](invariants/results.txt). These established arithmetic techniques do not demonstrate general polynomial-time factoring, a quantum speedup, or physical quantum execution. The trace construction remains analytical, not a compiled circuit; the previous experimental demo is preserved below.
 
 ## Quick experimental demo (V0.4)
 

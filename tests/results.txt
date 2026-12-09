@@ -1,0 +1,20 @@
+Local rerun, 8 December 2026
+Ran 8 tests in 22.839s
+OK
+Exhaustive: 10368 blocks; 2800 with duplicate products; 82770 exact segments; 662160 reversible inputs; max 113 gates, 11 segments/block.
+33-bit known composite, narrow interval: 4 queries, 107 segments, verified.
+64-bit known composite, narrow interval: 4 queries, 211 segments, verified.
+128-bit known composite, narrow interval: 4 queries, 445 segments, verified.
+256-bit known composite, narrow interval: 4 queries, 837 segments, verified.
+512-bit known composite, narrow interval: 4 queries, 1666 segments, verified.
+1024-bit known composite, narrow interval: 4 queries, 3282 segments, verified.
+297 complete small-integer searches compared with trial division.
+72 Fermat blocks; 321 exact segments; 2568 clean oracle inputs; max 107 gates.
+64-bit close-factor synthetic full-domain input: 1 queries, 1 blocks, 3 segments.
+128-bit close-factor synthetic full-domain input: 1 queries, 1 blocks, 3 segments.
+256-bit close-factor synthetic full-domain input: 1 queries, 1 blocks, 3 segments.
+512-bit close-factor synthetic full-domain input: 1 queries, 1 blocks, 3 segments.
+1024-bit close-factor synthetic full-domain input: 1 queries, 1 blocks, 3 segments.
+2048-bit close-factor synthetic full-domain input: 1 queries, 1 blocks, 3 segments.
+297 complete searches; budget and unknown propagation passed.
+3214 exact divisor-interval mapping checks; 7800 local wheel checks.

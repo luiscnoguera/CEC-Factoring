@@ -1,0 +1,277 @@
+import Lean
+
+/-!
+# CEC: certified compaction
+Core Lean only. Natural-number arithmetic is exact. Relation transport is
+generic over coordinate types; no assumption of full rank is needed.
+Group-theoretic exponent characterizations are explicit hypotheses, not axioms.
+-/
+
+set_option autoImplicit false
+
+namespace CEC
+
+section Relations
+
+universe u v w t
+variable {X : Type u} {Y : Type v} {Z : Type w} {G : Type t}
+
+def Preimage (A : Y → X) (R : X → Prop) : Y → Prop :=
+  fun z => R (A z)
+
+def Certified (f : X → G) (identity : G) (R : X → Prop) : Prop :=
+  ∀ z, R z → f z = identity
+
+def Insert (R : X → Prop) (z : X) : X → Prop :=
+  fun x => R x ∨ x = z
+
+theorem preimage_composition (R : X → Prop) (A : Y → X)
+    (B : Z → Y) :
+    Preimage B (Preimage A R) = Preimage (fun z => A (B z)) R := rfl
+
+theorem preimage_sound (f : X → G) (identity : G)
+    (R : X → Prop) (A : Y → X) (h : Certified f identity R) :
+    Certified (fun z => f (A z)) identity (Preimage A R) := by
+  intro z hz
+  exact h (A z) hz
+
+theorem preimage_monotone (R S : X → Prop) (A : Y → X)
+    (h : ∀ x, R x → S x) (z : Y) (hz : Preimage A R z) :
+    Preimage A S z := h (A z) hz
+
+theorem insert_verified (f : X → G) (identity : G)
+    (R : X → Prop) (z : X) (h : Certified f identity R)
+    (hz : f z = identity) : Certified f identity (Insert R z) := by
+  intro x hx
+  rcases hx with hx | hx
+  · exact h x hx
+  · rw [hx]
+    exact hz
+
+theorem lift_verified (f : X → G) (identity : G)
+    (R : X → Prop) (A : Y → X) (z : Y)
+    (h : Certified f identity R) (hz : f (A z) = identity) :
+    Certified f identity (Insert R (A z)) :=
+  insert_verified f identity R (A z) h hz
+
+-- Projection of the integer-kernel specification. H and A can be rectangular.
+theorem represented_preimage (H : Z → X) (A : Y → X) (z : Y) :
+    Preimage A (fun x => ∃ w, H w = x) z ↔ ∃ w, H w = A z := Iff.rfl
+
+end Relations
+
+section Arithmetic
+
+/-- Exact residual period of a cyclic direction with a known period T. -/
+theorem residual_period_iff (T M k : Nat) (hT : 0 < T) :
+    T ∣ M * k ↔ T / Nat.gcd T M ∣ k := by
+  let g := Nat.gcd T M
+  have hg : 0 < g := Nat.gcd_pos_of_pos_left M hT
+  have hfact : g * (T / g) = T :=
+    Nat.mul_div_cancel' (Nat.gcd_dvd_left T M)
+  constructor
+  · intro h
+    have hh : T ∣ g * k :=
+      (Nat.dvd_gcd_mul_iff_dvd_mul (k := T) (n := M) (m := k)).2 h
+    apply Nat.dvd_of_mul_dvd_mul_left hg
+    simpa only [hfact] using hh
+  · intro h
+    have hh : g * (T / g) ∣ g * k :=
+      Nat.mul_dvd_mul (Nat.dvd_refl g) h
+    have hh' : T ∣ g * k := by simpa only [hfact] using hh
+    exact (Nat.dvd_gcd_mul_iff_dvd_mul (k := T) (n := M) (m := k)).1 hh'
+
+/-- A period characterization transfers to the powered direction.
+The hypothesis can describe either a single element or all elements of a group. -/
+theorem powered_annihilator (T M k : Nat) (hT : 0 < T)
+    (annihilates : Nat → Prop) (spec : ∀ e, annihilates e ↔ T ∣ e) :
+    annihilates (M * k) ↔ T / Nat.gcd T M ∣ k :=
+  (spec (M * k)).trans (residual_period_iff T M k hT)
+
+theorem certified_residual (E M k : Nat) (hE : 0 < E) (hM : M ∣ E) :
+    E ∣ M * k ↔ E / M ∣ k := by
+  simpa only [Nat.gcd_eq_right hM] using residual_period_iff E M k hE
+
+/-- A period-one axis is trivial, so every exponent on it is a relation. -/
+theorem trivial_axis (T M : Nat) (hT : 0 < T)
+    (h : T / Nat.gcd T M = 1) (k : Nat) : T ∣ M * k := by
+  apply (residual_period_iff T M k hT).2
+  rw [h]
+  exact Nat.one_dvd k
+
+theorem compact_update (E M s : Nat) (hM : M ∣ E)
+    (hs : s ∣ E / M) : M * s ∣ E := by
+  have hh : M * s ∣ M * (E / M) :=
+    Nat.mul_dvd_mul (Nat.dvd_refl M) hs
+  simpa only [Nat.mul_div_cancel' hM] using hh
+
+theorem compact_residual (E M s : Nat) :
+    E / (M * s) = (E / M) / s :=
+  (Nat.div_div_eq_div_mul E M s).symm
+
+theorem compact_bound (N M s : Nat) :
+    (N - 1) / (2 * (M * s)) = ((N - 1) / (2 * M)) / s := by
+  rw [Nat.div_div_eq_div_mul, Nat.mul_assoc]
+
+theorem compact_bound_nonincrease (N M s : Nat) :
+    (N - 1) / (2 * (M * s)) ≤ (N - 1) / (2 * M) := by
+  rw [compact_bound]
+  exact Nat.div_le_self _ _
+
+theorem compact_bound_strict (N M s : Nat)
+    (hB : 0 < (N - 1) / (2 * M)) (hs : 1 < s) :
+    (N - 1) / (2 * (M * s)) < (N - 1) / (2 * M) := by
+  rw [compact_bound]
+  exact Nat.div_lt_self hB hs
+
+theorem merge_certificates (E M a b : Nat)
+    (ha : a ∣ E / M) (hb : b ∣ E / M) :
+    Nat.lcm a b ∣ E / M := Nat.lcm_dvd ha hb
+
+theorem merge_and_update (E M a b : Nat) (hM : M ∣ E)
+    (ha : a ∣ E / M) (hb : b ∣ E / M) :
+    M * Nat.lcm a b ∣ E :=
+  compact_update E M (Nat.lcm a b) hM (merge_certificates E M a b ha hb)
+
+theorem public_bound (N E M : Nat) (hM : M ∣ E)
+    (hpos : 0 < M) (hE : 2 * E ≤ N - 1) :
+    E / M ≤ (N - 1) / (2 * M) := by
+  apply (Nat.le_div_iff_mul_le (Nat.mul_pos (by decide : 0 < 2) hpos)).2
+  calc
+    E / M * (2 * M) = 2 * (M * (E / M)) := by ac_rfl
+    _ = 2 * E := by rw [Nat.mul_div_cancel' hM]
+    _ ≤ N - 1 := hE
+
+/-- The arithmetic identity needed by the semiprime totient route.
+A and B stand for p-1 and q-1. No balanced-factor assumption is used. -/
+theorem coprime_product_sum (a b : Nat) (hc : Nat.gcd a b = 1) :
+    Nat.gcd (a * b) (a + b) = 1 := by
+  apply Nat.gcd_eq_one_iff.2
+  intro k hk hs
+  obtain ⟨u, v, hu, hv, rfl⟩ := Nat.dvd_mul.1 hk
+  have huSum : u ∣ a + b := Nat.dvd_trans (Nat.dvd_mul_right u v) hs
+  have hvSum : v ∣ a + b := Nat.dvd_trans (Nat.dvd_mul_left v u) hs
+  have huB : u ∣ b := (Nat.dvd_add_iff_right hu).2 huSum
+  have hvA : v ∣ a := (Nat.dvd_add_iff_left hv).2 hvSum
+  have hu1 : u = 1 := (Nat.gcd_eq_one_iff.1 hc) u hu huB
+  have hv1 : v = 1 := (Nat.gcd_eq_one_iff.1 hc) v hvA hv
+  simp [hu1, hv1]
+
+theorem gcd_lcm_sum (A B : Nat) (hApos : 0 < A) :
+    Nat.gcd (Nat.lcm A B) (A + B + A * B) = Nat.gcd A B := by
+  let g := Nat.gcd A B
+  let a := A / g
+  let b := B / g
+  have hg : 0 < g := Nat.gcd_pos_of_pos_left B hApos
+  have hA : g * a = A := Nat.mul_div_cancel' (Nat.gcd_dvd_left A B)
+  have hB : g * b = B := Nat.mul_div_cancel' (Nat.gcd_dvd_right A B)
+  have hc : Nat.gcd a b = 1 := Nat.gcd_div_gcd_div_gcd_of_pos_left hApos
+  have hL : Nat.lcm A B = g * (a * b) := by
+    apply Nat.eq_of_mul_eq_mul_left hg
+    calc
+      g * Nat.lcm A B = A * B := Nat.gcd_mul_lcm A B
+      _ = (g * a) * (g * b) := by rw [hA, hB]
+      _ = g * (g * (a * b)) := by ac_rfl
+  have hS : A + B + A * B = g * (a + b + g * (a * b)) := by
+    calc
+      A + B + A * B = g*a + g*b + (g*a)*(g*b) := by rw [hA, hB]
+      _ = g * (a + b + g * (a * b)) := by
+        simp only [Nat.mul_add]
+        ac_rfl
+  calc
+    Nat.gcd (Nat.lcm A B) (A+B+A*B) =
+        Nat.gcd (g*(a*b)) (g*(a+b+g*(a*b))) := by rw [hL, hS]
+    _ = g * Nat.gcd (a*b) (a+b+g*(a*b)) := Nat.gcd_mul_left _ _ _
+    _ = g := by rw [Nat.gcd_add_mul_right_right, coprime_product_sum a b hc, Nat.mul_one]
+
+/-- For every x dividing lcm(A,B), x*gcd(x,A+B+AB) divides AB. -/
+theorem totient_divisor (A B x : Nat) (hApos : 0 < A)
+    (hx : x ∣ Nat.lcm A B) :
+    x * Nat.gcd x (A + B + A * B) ∣ A * B := by
+  have hg : Nat.gcd x (A+B+A*B) ∣ Nat.gcd A B := by
+    rw [← gcd_lcm_sum A B hApos]
+    exact Nat.gcd_dvd_gcd_of_dvd_left _ hx
+  have h := Nat.mul_dvd_mul hx hg
+  rw [Nat.mul_comm (Nat.lcm A B) (Nat.gcd A B), Nat.gcd_mul_lcm] at h
+  exact h
+
+theorem totient_saturation (A B : Nat) (hApos : 0 < A) :
+    Nat.lcm A B * Nat.gcd (Nat.lcm A B) (A+B+A*B) = A*B := by
+  rw [gcd_lcm_sum A B hApos, Nat.mul_comm, Nat.gcd_mul_lcm]
+
+/-- Match the public integer N-1 to the expression used above. -/
+theorem modulus_minus_one (A B : Nat) :
+    (A+1)*(B+1)-1 = A+B+A*B := by
+  simp only [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul]
+  omega
+
+theorem semiprime_compaction (A B M E : Nat) (hApos : 0 < A)
+    (hE : 2 * E = Nat.lcm A B) (hM : M ∣ E) :
+    (2*M) * Nat.gcd (2*M) ((A+1)*(B+1)-1) ∣ A*B := by
+  rw [modulus_minus_one]
+  apply totient_divisor A B (2*M) hApos
+  rw [← hE]
+  exact Nat.mul_dvd_mul (Nat.dvd_refl 2) hM
+
+theorem semiprime_saturation (A B E : Nat) (hApos : 0 < A)
+    (hE : 2 * E = Nat.lcm A B) :
+    (2*E) * Nat.gcd (2*E) ((A+1)*(B+1)-1) = A*B := by
+  rw [modulus_minus_one, hE]
+  exact totient_saturation A B hApos
+
+/-- The public stride grows by an integer multiple of s. -/
+theorem totient_stride_growth (N M s : Nat) :
+    ((2*M) * Nat.gcd (2*M) (N-1)) * s ∣
+      (2*(M*s)) * Nat.gcd (2*(M*s)) (N-1) := by
+  have hms : 2*M ∣ 2*(M*s) := by
+    rw [← Nat.mul_assoc]
+    exact Nat.dvd_mul_right _ _
+  have hg := Nat.gcd_dvd_gcd_of_dvd_left (N-1) hms
+  have h := Nat.mul_dvd_mul (Nat.dvd_refl ((2*M)*s)) hg
+  simpa only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using h
+
+/-- An exact product check cannot accept a trivial divisor. -/
+def VerifiedFactor (N d : Nat) : Prop :=
+  1 < d ∧ d < N ∧ N % d = 0
+
+theorem verified_factor_sound (N d : Nat) (h : VerifiedFactor N d) :
+    ∃ q : Nat, 1 < d ∧ 1 < q ∧ d*q = N := by
+  obtain ⟨hd, hlt, hmod⟩ := h
+  obtain ⟨q, hq⟩ := Nat.dvd_of_mod_eq_zero hmod
+  refine ⟨q, hd, ?_, hq.symm⟩
+  by_contra hn
+  have hh : q = 0 ∨ q = 1 := by omega
+  rcases hh with h0 | h1
+  · simp [h0] at hq
+    omega
+  · simp [h1] at hq
+    omega
+
+theorem gcd_factor_sound (N x : Nat) (h1 : 1 < Nat.gcd N x)
+    (h2 : Nat.gcd N x < N) :
+    ∃ q : Nat, 1 < Nat.gcd N x ∧ 1 < q ∧ Nat.gcd N x * q = N := by
+  apply verified_factor_sound
+  exact ⟨h1, h2, Nat.mod_eq_zero_of_dvd (Nat.gcd_dvd_left N x)⟩
+
+end Arithmetic
+
+-- Closed arithmetic checks use kernel-checked decidability, not native_decide.
+example : (2 * 30) * Nat.gcd (2 * 30) (1067 - 1) ∣ 10 * 96 := by decide
+example : (2 * 240) * Nat.gcd (2 * 240) (1067 - 1) = 10 * 96 := by decide
+example : (1067 - 1) / (2 * 30) = 17 := by decide
+example : VerifiedFactor 1067 11 := by decide
+
+-- Review the transitive trusted assumptions of the main results in CI.
+#print axioms preimage_composition
+#print axioms preimage_sound
+#print axioms lift_verified
+#print axioms residual_period_iff
+#print axioms powered_annihilator
+#print axioms compact_update
+#print axioms public_bound
+#print axioms semiprime_compaction
+#print axioms semiprime_saturation
+#print axioms totient_stride_growth
+#print axioms verified_factor_sound
+
+end CEC

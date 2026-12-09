@@ -50,6 +50,16 @@ def split_trial(N, exponent, base):
 
 def split_composite(N, seed=0, delta=Fraction(1, 10), sample=None):
     """Input is promised composite. An inconclusive run returns None."""
+    return _split_from_module(N, seed, delta, sample, 1)
+
+
+def _split_from_module(N, seed, delta, sample, initial_M):
+    """Internal route: initial_M must divide the square-group exponent for odd N.
+
+    The certified wrapper establishes this precondition by exact relation tests.
+    """
+    if not isinstance(initial_M, int) or initial_M < 1:
+        raise ValueError('positive initial module required')
     if N < 4:
         raise ValueError("expected N >= 4")
     delta = Fraction(delta)
@@ -68,7 +78,7 @@ def split_composite(N, seed=0, delta=Fraction(1, 10), sample=None):
             if 0 < value < N:
                 return value
     k, t = budgets(delta/2)
-    M = 1
+    M = initial_M
     trace = []
     for _ in range(k):
         g = base()

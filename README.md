@@ -14,11 +14,11 @@ Para la ruta de una fase, bajo la promesa $N=pq$ con primos impares distintos $p
 
 $
 \begin{aligned}
-n&=\operatorname{bitlength}(N),&
+n&=\mathrm{bitlength}(N),&
 a&=(p+q)/2,\\
 L&=\lceil\sqrt N\rceil,&
 U&=\lfloor\sqrt{9N/8}\rfloor,\\
-\Lambda&=\operatorname{lcm}((p-1)/2,(q-1)/2).
+\Lambda&=\mathrm{lcm}((p-1)/2,(q-1)/2).
 \end{aligned}
 $
 
@@ -37,7 +37,7 @@ B_j&=\left\lfloor\frac{N+1-2(L+c_j)}{2W_j}\right\rfloor.
 }
 $
 
-La identidad auditada $2M_jh_j\mid\varphi(N)$ implica $a\equiv (N+1)/2\pmod{W_j}$. Los candidatos son $a=L+c_j+W_j k$, con $0\le k<C_j$. Para una base unidad $g_j$, una estimación de fase de $G_j=g_j^{2M_j}\bmod N$ aporta un denominador $s_j$; si se reconstruye correctamente, $s_j\mid\operatorname{ord}_N(G_j)\mid\Lambda/M_j\le B_j$.
+La identidad auditada $2M_jh_j\mid\varphi(N)$ implica $a\equiv (N+1)/2\pmod{W_j}$. Los candidatos son $a=L+c_j+W_j k$, con $0\le k<C_j$. Para una base unidad $g_j$, una estimación de fase de $G_j=g_j^{2M_j}\bmod N$ aporta un denominador $s_j$; si se reconstruye correctamente, $s_j\mid\mathrm{ord}_N(G_j)\mid\Lambda/M_j\le B_j$.
 
 $
 \boxed{
@@ -51,7 +51,7 @@ B_{j+1}&\le\lfloor B_j/s_j\rfloor.
 }
 $
 
-Aquí $\Lambda_j$ es el exponente del grupo imagen, no el orden de una base particular. La nueva progresión está contenida en la anterior. Para una misma base de orden $r$, la identidad correspondiente es $\operatorname{ord}(G^s)=r/\gcd(r,s)$. Una base fresca puede tener un orden individual mayor aun cuando el exponente del grupo imagen disminuya.
+Aquí $\Lambda_j$ es el exponente del grupo imagen, no el orden de una base particular. La nueva progresión está contenida en la anterior. Para una misma base de orden $r$, la identidad correspondiente es $\mathrm{ord}(G^s)=r/\gcd(r,s)$. Una base fresca puede tener un orden individual mayor aun cuando el exponente del grupo imagen disminuya.
 
 En una sesión activa, con $B_j\ge1$ y margen entero de precisión $t\ge2$, basta el presupuesto de bits de fase (y de multiplicaciones modulares controladas)
 

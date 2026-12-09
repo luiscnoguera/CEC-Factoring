@@ -41,3 +41,7 @@ For serial execution with per-session launch latency $L$, let $u_C,u_R$ be match
 ## Explicit NTT and relation transport
 
 The [certified compaction proofs](certified/README.md) establish O(n log² n) gates and scratch for the explicit integer/modular NTT multiplier using Linnik's theorem and reversible Boolean synthesis. Composed with constant-session spectral acquisition this gives O(n² log² n) logical gates, O(n log² n) width. It is not the linear-space Karatsuba circuit or a native hardware result. The near-quadratic arithmetic is transferable to competing algorithms. Exact preimages and certified torsion extraction provide a common algebraic interface to verified relations; the finite-grid LLL simulator is not Regev's full algorithm. No joint constant-session and Regev-size circuit theorem is claimed.
+
+## Direct antecedents for algebraic compaction
+
+The exponent accumulation rule is already present in [Sutherland (2007), Algorithm 8.1 and Lemma 8.2](https://math.mit.edu/~drew/sutherland-phd.pdf) for generic abelian groups. [Dieulefait and Urroz (2024/2025), Lemma 3.3 and Corollary 3.4](https://doi.org/10.1007/s11128-025-05008-w) establish the totient identities used in the semiprime route. CEC studies their integration with partial quantum readouts, verified relation transport and adaptive precision. Refer to the [attribution section](README.md#scientific-antecedents-and-attribution) for additional scientific baselines. No priority or end-to-end superiority is claimed.

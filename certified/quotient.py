@@ -1,7 +1,8 @@
 """Exact transport of certified column lattices; no claim of full kernel recovery."""
 from math import gcd, prod, lcm
-from sympy import Matrix, zeros, ZZ
+from sympy import ImmutableMatrix, Matrix, zeros, ZZ
 from sympy.matrices.normalforms import hermite_normal_form as hnf, smith_normal_decomp
+from .hermite import insert_column
 from .hybrid import certified_component, totient_candidate, is_small_prime
 
 def integer_matrix(A):
@@ -41,16 +42,29 @@ def scalar_preimage(H,M):
 class CertifiedState:
     """M is updated only by exact modular certificates; do not assign it externally."""
     def __init__(self,N,roots):
+        roots=tuple(roots)
         if N<3 or N%2==0 or not roots or any(gcd(b,N)!=1 for b in roots):raise ValueError('odd N and unit roots required')
-        self.N=N;self.roots=tuple(int(b)%N for b in roots);self.H=zeros(len(roots),0)
+        self.N=N;self.roots=tuple(int(b)%N for b in roots);self.H=ImmutableMatrix(zeros(len(roots),0))
+        self._smith_basis=None
+        self._smith_data=None
         self.M=1;self.factor=None;self.proposals=0
+    def _smith(self):
+        if self._smith_basis is not self.H:
+            D,U,_=smith_normal_decomp(self.H,domain=ZZ)
+            self._smith_data=(D,U,U.inv())
+            self._smith_basis=self.H
+        return self._smith_data
+
     def root(self,z):
         z=integer_matrix(z)
         if z.shape!=(len(self.roots),1):raise ValueError('wrong relation dimension')
         return prod(pow(b,int(e),self.N) for b,e in zip(self.roots,z))%self.N
     def extend(self,roots):
+        roots=tuple(roots)
         if any(gcd(b,self.N)!=1 for b in roots):raise ValueError('unit roots required')
-        self.H=self.H.col_join(zeros(len(roots),self.H.cols));self.roots+=tuple(int(b)%self.N for b in roots)
+        if roots:
+            self.H=self.H.col_join(zeros(len(roots),self.H.cols))
+            self.roots+=tuple(int(b)%self.N for b in roots)
     def add(self,z,A=None):
         z=integer_matrix(z)
         if A is not None:
@@ -62,7 +76,10 @@ class CertifiedState:
             f=gcd(a,self.N)
             if 1<f<self.N:self.factor=f
         if x*x%self.N!=1:return False
-        self.H=hnf(self.H.row_join(z));return True
+        updated=insert_column(self.H,z)
+        if updated is not self.H:
+            self.H=ImmutableMatrix(updated)
+        return True
     def view(self,A):return preimage(self.H,A)
     def residual(self):return scalar_preimage(self.H,self.M)
     def roots_for_view(self,A):
@@ -70,8 +87,9 @@ class CertifiedState:
         if A.rows!=len(self.roots):raise ValueError('wrong view')
         return [self.root(A[:,i]) for i in range(A.cols)]
     def tighten(self,primes=(2,3,5,7,11,13,17,19)):
+        primes=tuple(primes)
         if any(not is_small_prime(p) for p in primes):raise ValueError('small primes required')
-        D,U,_=smith_normal_decomp(self.H,domain=ZZ);J=U.inv();additions=[]
+        D,_,J=self._smith();additions=[]
         for i in range(self.H.cols):
             T=abs(int(D[i,i]));t=T;z=J[:,i];g=pow(self.root(z),2,self.N)
             for p in set(primes):
@@ -81,8 +99,9 @@ class CertifiedState:
                 additions.append((T,t))
         return additions
     def compressed_view(self):
-        H=self.residual();D,U,_=smith_normal_decomp(H,domain=ZZ);J=U.inv();r=H.cols
-        periods=[abs(int(D[i,i])) if i<r else None for i in range(H.rows)]
+        D,U,J=self._smith();r=self.H.cols
+        periods=[abs(int(D[i,i])) for i in range(r)]
+        periods=[t//gcd(t,self.M) for t in periods]+[None]*(self.H.rows-r)
         keep=[i for i,t in enumerate(periods) if t!=1]
         A=self.M*J[:,keep]
         for i,t in enumerate(periods):
@@ -95,10 +114,12 @@ class CertifiedState:
         return A,tuple(periods[i] for i in keep),U[keep,:]
     def compact(self,primes=(2,3,5,7,11,13,17,19)):
         old=self.M;known=[];periods=[]
-        D,U,_=smith_normal_decomp(self.H,domain=ZZ);J=U.inv()
+        primes=tuple(primes)
+        if any(not is_small_prime(p) for p in primes):raise ValueError('small primes required')
+        D,_,J=self._smith()
         for i in range(self.H.cols):
             T=abs(int(D[i,i]));z=J[:,i];b=self.root(z)
-            if not T or not contains(self.H,T*z):raise AssertionError('invalid Smith certificate')
+            if not T:raise AssertionError('invalid Smith certificate')
             g=pow(b,2*old,self.N);t=T//gcd(T,old)
             if pow(g,t,self.N)!=1:raise AssertionError('bad certificate')
             known.append(certified_component(self.N,[g],t,primes))

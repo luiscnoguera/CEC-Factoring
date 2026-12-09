@@ -1,0 +1,434 @@
+{
+  "arithmetic": {
+    "3/karatsuba": {
+      "width": 89,
+      "gates": 498,
+      "operations": {
+        "x": 88,
+        "ccx": 120,
+        "cx": 290
+      },
+      "all_to_all_depth": 115
+    },
+    "3/narrow": {
+      "width": 52,
+      "gates": 2302,
+      "operations": {
+        "x": 304,
+        "cx": 1530,
+        "ccx": 468
+      },
+      "all_to_all_depth": 777
+    },
+    "3/montgomery": {
+      "width": 71,
+      "gates": 398,
+      "operations": {
+        "x": 64,
+        "ccx": 92,
+        "cx": 242
+      },
+      "all_to_all_depth": 107
+    },
+    "3/Fast": {
+      "width": 38120,
+      "gates": 227918,
+      "operations": {
+        "x": 10448,
+        "cx": 148234,
+        "ccx": 69236
+      },
+      "all_to_all_depth": 7744
+    },
+    "3/PreparedFast": {
+      "width": 26014,
+      "gates": 155410,
+      "operations": {
+        "x": 7792,
+        "cx": 100846,
+        "ccx": 46772
+      },
+      "all_to_all_depth": 7388
+    },
+    "3/StreamedFast": {
+      "width": 2539,
+      "gates": 1225154,
+      "operations": {
+        "cx": 800438,
+        "ccx": 377384,
+        "x": 47332
+      },
+      "all_to_all_depth": 81450
+    },
+    "5/karatsuba": {
+      "width": 448,
+      "gates": 2537,
+      "operations": {
+        "x": 246,
+        "ccx": 672,
+        "cx": 1619
+      },
+      "all_to_all_depth": 321
+    },
+    "5/narrow": {
+      "width": 74,
+      "gates": 4603,
+      "operations": {
+        "x": 504,
+        "cx": 3155,
+        "ccx": 944
+      },
+      "all_to_all_depth": 1341
+    },
+    "5/montgomery": {
+      "width": 123,
+      "gates": 617,
+      "operations": {
+        "x": 72,
+        "ccx": 154,
+        "cx": 391
+      },
+      "all_to_all_depth": 145
+    },
+    "5/Fast": {
+      "width": 45754,
+      "gates": 273699,
+      "operations": {
+        "x": 13582,
+        "cx": 177787,
+        "ccx": 82330
+      },
+      "all_to_all_depth": 9075
+    },
+    "5/PreparedFast": {
+      "width": 31860,
+      "gates": 189535,
+      "operations": {
+        "x": 10088,
+        "cx": 122767,
+        "ccx": 56680
+      },
+      "all_to_all_depth": 8644
+    },
+    "5/StreamedFast": {
+      "width": 2555,
+      "gates": 1394449,
+      "operations": {
+        "cx": 909915,
+        "ccx": 426758,
+        "x": 57776
+      },
+      "all_to_all_depth": 97359
+    },
+    "35/karatsuba": {
+      "width": 2427,
+      "gates": 14680,
+      "operations": {
+        "x": 1082,
+        "ccx": 3854,
+        "cx": 9744
+      },
+      "all_to_all_depth": 995
+    },
+    "35/narrow": {
+      "width": 141,
+      "gates": 16370,
+      "operations": {
+        "x": 1448,
+        "cx": 11574,
+        "ccx": 3348
+      },
+      "all_to_all_depth": 3774
+    },
+    "35/montgomery": {
+      "width": 682,
+      "gates": 3368,
+      "operations": {
+        "x": 258,
+        "ccx": 874,
+        "cx": 2236
+      },
+      "all_to_all_depth": 394
+    },
+    "1067/karatsuba": {
+      "width": 8528,
+      "gates": 51543,
+      "operations": {
+        "x": 3630,
+        "ccx": 13342,
+        "cx": 34571
+      },
+      "all_to_all_depth": 1929
+    },
+    "1067/narrow": {
+      "width": 245,
+      "gates": 51655,
+      "operations": {
+        "x": 4060,
+        "cx": 37083,
+        "ccx": 10512
+      },
+      "all_to_all_depth": 10394
+    },
+    "1067/montgomery": {
+      "width": 3004,
+      "gates": 15819,
+      "operations": {
+        "x": 1036,
+        "ccx": 4122,
+        "cx": 10661
+      },
+      "all_to_all_depth": 860
+    },
+    "10001/karatsuba": {
+      "width": 12538,
+      "gates": 75336,
+      "operations": {
+        "x": 5326,
+        "ccx": 19386,
+        "cx": 50624
+      },
+      "all_to_all_depth": 2257
+    },
+    "10001/narrow": {
+      "width": 304,
+      "gates": 81942,
+      "operations": {
+        "x": 6172,
+        "cx": 59102,
+        "ccx": 16668
+      },
+      "all_to_all_depth": 15898
+    },
+    "10001/montgomery": {
+      "width": 4105,
+      "gates": 22356,
+      "operations": {
+        "x": 1452,
+        "ccx": 5808,
+        "cx": 15096
+      },
+      "all_to_all_depth": 977
+    }
+  },
+  "clifford_t_35": {
+    "exact": {
+      "width": 2427,
+      "gates": 68636,
+      "operations": {
+        "x": 1082,
+        "h": 7708,
+        "cx": 32868,
+        "tdg": 11562,
+        "t": 15416
+      },
+      "all_to_all_depth": 2815
+    },
+    "paired": {
+      "width": 2427,
+      "gates": 45512,
+      "operations": {
+        "x": 1082,
+        "h": 7708,
+        "t": 7708,
+        "cx": 21306,
+        "tdg": 7708
+      },
+      "all_to_all_depth": 2076
+    }
+  },
+  "relation_controls": {
+    "35": {
+      "ideal": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 31,
+        "accepted": 28,
+        "readouts": 120
+      },
+      "corrupt": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 41,
+        "accepted": 37,
+        "readouts": 120
+      },
+      "uniform": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 57,
+        "accepted": 5,
+        "readouts": 120
+      },
+      "classical": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 47,
+        "accepted": 14,
+        "readouts": 0
+      }
+    },
+    "77": {
+      "ideal": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 30,
+        "accepted": 29,
+        "readouts": 120
+      },
+      "corrupt": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 57,
+        "accepted": 29,
+        "readouts": 124
+      },
+      "uniform": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 71,
+        "accepted": 6,
+        "readouts": 120
+      },
+      "classical": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 65,
+        "accepted": 3,
+        "readouts": 0
+      }
+    },
+    "143": {
+      "ideal": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 32,
+        "accepted": 31,
+        "readouts": 120
+      },
+      "corrupt": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 68,
+        "accepted": 27,
+        "readouts": 120
+      },
+      "uniform": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 74,
+        "accepted": 2,
+        "readouts": 120
+      },
+      "classical": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 90,
+        "accepted": 2,
+        "readouts": 0
+      }
+    },
+    "1067": {
+      "ideal": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 63,
+        "accepted": 23,
+        "readouts": 120
+      },
+      "corrupt": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 79,
+        "accepted": 13,
+        "readouts": 120
+      },
+      "uniform": {
+        "splits": 30,
+        "trials": 30,
+        "proposals": 115,
+        "accepted": 1,
+        "readouts": 120
+      },
+      "classical": {
+        "splits": 29,
+        "trials": 30,
+        "proposals": 141,
+        "accepted": 0,
+        "readouts": 0
+      }
+    }
+  },
+  "spectral_controls": {
+    "35": {
+      "ideal": {
+        "verified": 30,
+        "trials": 30,
+        "sessions": 24,
+        "phase_bits": 448
+      },
+      "uniform": {
+        "verified": 30,
+        "trials": 30,
+        "sessions": 20,
+        "phase_bits": 380
+      },
+      "zero": {
+        "verified": 30,
+        "trials": 30,
+        "sessions": 31,
+        "phase_bits": 589
+      }
+    },
+    "385": {
+      "ideal": {
+        "verified": 30,
+        "trials": 30,
+        "sessions": 19,
+        "phase_bits": 494
+      },
+      "uniform": {
+        "verified": 30,
+        "trials": 30,
+        "sessions": 21,
+        "phase_bits": 524
+      },
+      "zero": {
+        "verified": 30,
+        "trials": 30,
+        "sessions": 21,
+        "phase_bits": 546
+      }
+    },
+    "1067": {
+      "ideal": {
+        "verified": 30,
+        "trials": 30,
+        "sessions": 27,
+        "phase_bits": 765
+      },
+      "uniform": {
+        "verified": 28,
+        "trials": 30,
+        "sessions": 32,
+        "phase_bits": 840
+      },
+      "zero": {
+        "verified": 30,
+        "trials": 30,
+        "sessions": 92,
+        "phase_bits": 2668
+      }
+    }
+  },
+  "general_acquisition_budget_at_delta_0.1": {
+    "legacy": [
+      20,
+      10
+    ],
+    "optimized": [
+      13,
+      10
+    ]
+  }
+}

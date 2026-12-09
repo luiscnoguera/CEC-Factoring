@@ -38,3 +38,7 @@ A conditional per-shot TV discrepancy η perturbs failure by at most the sum of 
 ## Certified relation state
 
 The policy may retain a fixed dictionary of unit roots and a verified column lattice of relations in addition to raw observations. Exact integer preimage transports relations to any compatible integer coordinate map. A rank-deficient relation can certify selected prime components of the residual exponent. The deterministic certificate accumulator is distinct from the tentative spectral accumulator. See [the proofs of transport, dimension reduction and bounded fallback](certified/README.md). A new policy enlarges the feasible library only when the existing policies remain available; searching the frontier and acquiring the new certificates have costs of their own.
+
+## Executable phase policy
+
+The [planned splitter](certified/controller.py) selects a measured logical resource vector for each requested phase at its actual residual precision. It can initialize from the certified lattice, record all generated backends and charges every generation, selection and completed acquisition. Infeasibility produces explicit abstention. Logical gate counts and allocated width do not determine physical elapsed time, so absent physical coordinates cannot satisfy constraints. See the [review](RESEARCH.md) for the restricted scope of this implementation.

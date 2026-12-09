@@ -3,6 +3,11 @@ from fractions import Fraction
 from math import gcd, isqrt, lcm
 import argparse
 import numpy as np
+if not __package__:
+    import sys
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from cec_factor.phase_feedback import feedback_word
 
 def domain(N):
     if N < 15 or N % 2 == 0:
@@ -25,14 +30,14 @@ def verify_coordinate(N,a):
     b=isqrt(z);p=a-b;q=a+b
     return (p,q) if b*b==z and 1<p<q<N and p*q==N else None
 
-def phase(N,u,m,state,rng):
+def phase(N,u,m,state,rng,keep=None):
     y=0;ids=np.arange(N,dtype=np.int64)
     powers = [u % N]
     for _ in range(1, m):
         powers.append(powers[-1] ** 2 % N)
     for h, c in enumerate(reversed(powers)):
         rotated=np.empty_like(state);rotated[(ids*c)%N]=state
-        rotated*=np.exp(-2j*np.pi*y/(1<<(h+1)))
+        rotated*=np.exp(-2j*np.pi*feedback_word(y,h,keep)/(1<<(h+1)))
         a=(state+rotated)/2;b=(state-rotated)/2
         pa=float(np.vdot(a,a).real);pb=float(np.vdot(b,b).real)
         if rng.random()<pa/(pa+pb):state=a/np.sqrt(pa)

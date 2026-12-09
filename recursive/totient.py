@@ -5,7 +5,7 @@ from math import gcd, isqrt
 import numpy as np
 
 from .congruencias import decode_first, phase
-from .orden import budgets
+from .orden import optimized_budgets, uniform_base
 
 
 def quotient_interval(N, M):
@@ -33,7 +33,7 @@ def factor(N, seed=2026, delta=Fraction(1,10), scan=1, sampler=None):
     if N < 15 or N%2 == 0 or scan < 1:
         raise ValueError("expected an odd semiprime and a positive scan budget")
     rng = np.random.default_rng(seed)
-    cap, padding = budgets(delta)
+    cap, padding = optimized_budgets(delta)
     M = 1
     trace = []
     for step in range(cap+1):
@@ -44,7 +44,7 @@ def factor(N, seed=2026, delta=Fraction(1,10), scan=1, sampler=None):
                 return factors, trace
         if step == cap or hi-lo+1 <= scan:
             break
-        base = int(rng.integers(1, N))
+        base = uniform_base(N, rng)
         d = gcd(N, base)
         if d > 1:
             trace.append(dict(source="gcd", base=base))
@@ -60,7 +60,7 @@ def factor(N, seed=2026, delta=Fraction(1,10), scan=1, sampler=None):
         if not isinstance(y,(int,np.integer)) or not 0 <= y < 1 << bits:
             raise ValueError("invalid readout")
         _, s = decode_first(int(y), bits, hi)
-        trace.append(dict(source="phase", M=M, count=hi-lo+1, bits=bits, denominator=s))
+        trace.append(dict(source="phase", M=M, count=hi-lo+1, bits=bits, denominator=s, base=base, element=element, measurement=int(y)))
         M *= s
     return None, trace
 

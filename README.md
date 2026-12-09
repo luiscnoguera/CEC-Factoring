@@ -2,6 +2,19 @@
 
 **Architecture policy: no fixed qubit-width limit.** Register width, arithmetic ancillas, coherent depth, independent sessions and total execution costs are explicit design parameters. The original nine-wire CRT kernel is a historical small-width experiment, not a project-wide requirement or a physical hardware guarantee.
 
+## IBM Quantum experimental integration (V0.6)
+
+The [IBM experiment](ibm_experiment/README.md) provides a variable-width reversible arithmetic circuit, two imperfect-qubit trajectory models and an IBM client-side Sampler launcher reviewed against the official documentation. It uses Runtime 0.52.x, dynamic single-bit feedforward, control reset between bits, initialization between shots, private credentials and explicit confirmation before submitting. Optional remote dry-run results are never decoded as physical evidence.
+
+```sh
+cd ibm_experiment
+python -m pip install -r requirements-ibm.txt
+python ejecutar.py --n 15 --semiprime --dry-run
+python ejecutar.py --n 15 --semiprime
+```
+
+The initial control uses five abstract wires; the 10001 arithmetic construction uses 30 and 190,181 abstract arithmetic operations before native decomposition. Start with 15; the deeper experiment requires explicit opt-in. No fixed nine-qubit limit applies. The SDK was unavailable locally, and no real QPU execution is claimed. The [offline SDK workflow](.github/workflows/ibm-experiment.yml) runs without API credentials. See the experimental README for simulated noise results, limitations and documented API references.
+
 ## Variable-width spectral invariants (V0.6)
 
 The [spectral module](spectral/README.md) proves the group-order quotient identity and, for a promised product of two distinct odd primes, the public bound ord_N(a^K) < N/4 for even K. Iterative phase estimation recycles a control qubit while retaining an n-wire work register within each sample. The classical controller accumulates denominator LCMs across fully reset sessions, verifies the lifted order multiple and checks the factor pair. No known order or factors are supplied to the simulator or controller.

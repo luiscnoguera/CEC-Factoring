@@ -3,6 +3,12 @@ from fractions import Fraction
 from math import gcd, lcm, isqrt
 import numpy as np
 
+if not __package__:
+    import sys
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from cec_factor.phase_feedback import feedback_word
+
 
 def parameters(N, K=2, semiprime=False, bound=None):
     """semiprime promises N=p*q with distinct odd primes; bound is optional external promise."""
@@ -26,10 +32,10 @@ class IterativePhase:
     Mapping to elementary gates and ancillas is NOT included. Simulation costs
     exponential memory in bit length; this is not a large-N classical algorithm.
     """
-    def __init__(self, N, u, m):
+    def __init__(self, N, u, m, *, keep=None):
         if N < 3 or gcd(N,u)!=1 or m<1:
             raise ValueError('unit, positive phase precision required')
-        self.N, self.m = N,m
+        self.N, self.m, self.keep = N,m,keep
         self.width = N.bit_length()+1
         self.D = 1 << (self.width-1)
         self.perms=[]
@@ -42,7 +48,7 @@ class IterativePhase:
     def branches(self, state, y, j):
         rotated=np.empty_like(state)
         rotated[self.perms[j]]=state
-        rotated *= np.exp(-2j*np.pi*y/(1 << (j+1)))
+        rotated *= np.exp(-2j*np.pi*feedback_word(y,j,self.keep)/(1 << (j+1)))
         return (state+rotated)/2,(state-rotated)/2
 
     def initial(self):

@@ -1,3 +1,4 @@
+import numpy as np
 import unittest
 import tempfile
 from pathlib import Path
@@ -54,4 +55,57 @@ class OfflineTests(unittest.TestCase):
         from qiskit_ibm_runtime.executor_sampler import Sampler
         self.assertTrue(callable(Sampler.run))
 
+
+
+class DynamicArithmeticTests(unittest.TestCase):
+    def test_dynamic_phase_compiles_and_keeps_control_flow(self):
+        from arithmetic.phase_plan import choose
+        from qiskit import transpile
+
+        phase, _ = choose(3, 2, 3, backends=('narrow',))
+        circuit = phase.to_qiskit()
+        lowered = transpile(circuit, basis_gates=['rz', 'sx', 'x', 'cx'], optimization_level=0)
+        self.assertEqual(lowered.count_ops()['if_else'], 3)
+        self.assertEqual(lowered.count_ops()['measure'], 3)
+        self.assertEqual(lowered.count_ops().get('ccx', 0), 0)
+
+    def test_multidimensional_plan_reuses_unmeasured_work_register(self):
+        from certified.pooled import plan_batch
+        from certified.quotient import CertifiedState
+        from sympy import eye
+
+        state = CertifiedState(9, [2, 4])
+        grid, _ = plan_batch(state, eye(2), 2, limits={'width': 120},
+                             backends=('narrow',))
+        generated = grid.to_qiskit()
+        self.assertEqual(generated.num_clbits, 4)
+        self.assertEqual(grid.cost['sessions'], 1)
+        measurement_pairs = [
+            (generated.find_bit(instruction.qubits[0]).index,
+             generated.find_bit(instruction.clbits[0]).index)
+            for instruction in generated.data if instruction.operation.name == 'measure'
+        ]
+        self.assertEqual(measurement_pairs, [(0, i) for i in range(4)])
+        self.assertEqual([
+            generated.find_bit(instruction.qubits[0]).index
+            for instruction in generated.data if instruction.operation.name == 'reset'
+        ], [0]*4)
+
+    def test_relative_phase_cancels_on_every_basis_state(self):
+        from arithmetic.circuit import clifford_t, paired_clifford_t
+        from qiskit import QuantumCircuit
+        from qiskit.quantum_info import Operator
+
+        # The second computed phase depends on the first Toffoli's output.
+        compute = [(0, 1, 2), (2, 3), (1, 3, 0)]
+        copy = [(3, 4), (0, 4)]
+        exact = QuantumCircuit(5)
+        paired = QuantumCircuit(5)
+        for name, *qs in clifford_t(compute + copy + list(reversed(compute))):
+            getattr(exact, name)(*qs)
+        for name, *qs in paired_clifford_t(compute, copy):
+            getattr(paired, name)(*qs)
+        self.assertTrue(np.allclose(Operator(exact).data, Operator(paired).data, atol=1e-12))
+        self.assertLess(paired.count_ops()['t'] + paired.count_ops()['tdg'],
+                        exact.count_ops()['t'] + exact.count_ops()['tdg'])
 if __name__=='__main__':unittest.main(verbosity=2)

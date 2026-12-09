@@ -12,6 +12,17 @@ else:
     from congruencias import decode_first, domain, phase, rank_count, verify_coordinate
 
 
+def uniform_base(N, rng):
+    """Preserve small seeded runs and sample arbitrary-size integers exactly."""
+    if N < 1 << 63:
+        return int(rng.integers(1, N))
+    bits = N.bit_length()
+    while True:
+        value = int.from_bytes(rng.bytes((bits + 7) // 8), 'big') & ((1 << bits) - 1)
+        if 0 < value < N:
+            return value
+
+
 def budgets(delta):
     """Conservative pathwise cap and common padding, using exact rationals."""
     delta = Fraction(delta)
@@ -21,6 +32,28 @@ def budgets(delta):
     miss = Fraction(4)
     while miss > delta / 2:
         miss *= Fraction(3, 4)
+        sessions += 1
+    padding = 2
+    while Fraction(sessions, 2 * ((1 << (padding - 1)) - 1)) > delta / 2:
+        padding += 1
+    return sessions, padding
+
+
+def saturation_tail(sessions):
+    if sessions < 2:
+        raise ValueError("at least two draws required for a convergent tail bound")
+    k = sessions
+    return (Fraction(3, 4)**k + Fraction(5, 9)**k
+            + Fraction(2, 5)**k * (1 + Fraction(5, 2*(k-1))))
+
+
+def optimized_budgets(delta):
+    """Use separate bounds for the two largest prime failure rates."""
+    delta = Fraction(delta)
+    if not 0 < delta < 1:
+        raise ValueError("delta must lie strictly between zero and one")
+    sessions = 2
+    while saturation_tail(sessions) > delta / 2:
         sessions += 1
     padding = 2
     while Fraction(sessions, 2 * ((1 << (padding - 1)) - 1)) > delta / 2:
@@ -56,7 +89,7 @@ def solve_order(N, seed=2026, delta=Fraction(1, 10), sample=None):
             continue
         if len(trace) >= sessions:
             return None, trace
-        base = int(rng.integers(1, N))
+        base = uniform_base(N, rng)
         factor = gcd(base, N)
         if factor > 1:
             trace.append(dict(source="classical_gcd", base=base))

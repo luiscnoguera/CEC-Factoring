@@ -110,3 +110,5 @@ python -m arithmetic.ntt 5 2
 ```
 
 The module integrates verified relations, integer transport, scalar certificates, dimension compaction, a finite-grid LLL experiment, a Fibonacci recurrence reference and a second executable arithmetic backend. It does not implement the full Gaussian Regev/Pilatte sampler, prove a hybrid recovery rate or achieve native QPU execution. No end-to-end superiority is established. See [Regev](https://arxiv.org/abs/2308.06572), [Ragavan–Vaikuntanathan](https://arxiv.org/abs/2310.00899), [Pilatte](https://arxiv.org/abs/2404.16450) and [Gidney](https://arxiv.org/abs/1904.07356) for the underlying constructions.
+
+The [modular optimization review](../RESEARCH.md) adds incremental Hermite insertion, direct compressed Smith views, bounded readout reuse, uniform-grid circuit generation, and prepared and streamed reversible NTT backends. The proofs and quantitative results for those additions supersede the previous implementation limits above.

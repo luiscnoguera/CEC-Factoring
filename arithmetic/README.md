@@ -47,3 +47,7 @@ The theoretical linear-workspace Karatsuba bound in [COMPARISON.md](../COMPARISO
 ## Alternative exact NTT backend
 
 [ntt.py](ntt.py) generates clean X/CX/CCX circuits via radix-two transforms in a public prime field, exact carries and reciprocal reduction. [The proof](../certified/README.md#6-exact-reversible-ntt-arithmetic) gives O(n log² n) gates and scratch per modular block. Its constants are large; at N=5,c=2 the Karatsuba circuit is much smaller. Both backends are preserved. Run `python -m arithmetic.ntt 5 2` and `python -m unittest discover -s arithmetic -v` from the root. No native routing or complete spectral circuit using NTT is asserted.
+
+## Modular optimization backends
+
+The [research review](../RESEARCH.md#reversible-arithmetic-proofs) proves the exact Montgomery and narrow backends, the linear-space constant NTT construction and phase-paired Clifford+T lowering. Use [the phase selector](phase_plan.py) to compare available backends in common logical units, and [the benchmark](../examples/research_modular.json) for recorded counts.

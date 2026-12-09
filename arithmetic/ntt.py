@@ -17,6 +17,20 @@ def parameters(n,b):
         if pow(w,L//2,p)==p-1: return L,p,w
     raise AssertionError('root must exist')
 
+
+def public_spectrum(value,count,chunk,length,prime,root):
+    mask=(1<<chunk)-1
+    digits=[(value>>(i*chunk))&mask for i in range(count)]
+    spectrum=[]
+    for j in range(length):
+        point=pow(root,j,prime)
+        residue=0
+        for digit in reversed(digits):
+            residue=(residue*point+digit)%prime
+        spectrum.append(residue)
+    return spectrum
+
+
 class Fast(Builder):
     def smallmul(self,a,b):
         n=max(len(a),len(b));z=[None]*(2*n)
@@ -29,6 +43,10 @@ class Fast(Builder):
         diff=self.sub(rem,self.const(p,k),k+2)
         return self.select(diff[-1],diff[:k],rem[:k])
     def modmul(self,a,b,p):return self.reduce(self.smallmul(a,b),p)
+    def scale(self,a,constant,p):
+        if constant==0:return [None]*p.bit_length()
+        if constant==1:return a
+        return self.modmul(a,self.const(constant,p.bit_length()),p)
     def modadd(self,a,b,p):
         k=p.bit_length();z=self.add(a,b,k+1);d=self.sub(z,self.const(p,k),k+2)
         return self.select(d[-1],d[:k],z[:k])
@@ -51,18 +69,52 @@ class Fast(Builder):
         n=max(len(a),len(b));L,p,w=parameters(n,chunk);k=p.bit_length()
         def pad(a):return [x+[None]*(k-len(x)) for x in a]+[[None]*k for _ in range(L-len(a))]
         A=self.fft(pad(a),p,w);B=self.fft(pad(b),p,w)
+        return self.inverse_convolution(A,B,p,w,2*n-1)
+    def inverse_convolution(self,A,B,p,w,count):
+        L=len(A);k=p.bit_length()
         C=self.fft([self.modmul(x,y,p) for x,y in zip(A,B)],p,pow(w,-1,p))
         inv=self.const(pow(L,-1,p),k)
-        return [self.modmul(c,inv,p) for c in C[:2*n-1]]
+        return [self.modmul(c,inv,p) for c in C[:count]]
+    def carry_product(self,coeff,chunk,n):
+        k=len(coeff[0]);carry=[None]*(k+1);out=[]
+        for c in coeff+[[None]*k]:
+            z=self.add(c,carry,k+1);out.extend(z[:chunk]);carry=z[chunk:]+[None]*chunk
+        return out[:2*n]
+
     def mul(self,a,b):
         n=max(len(a),len(b))
         if n<=0:return []
         chunk=n.bit_length()
         def split(a):return [list(a[i:i+chunk]) for i in range(0,len(a),chunk)]
-        coeff=self.convolution(split(a),split(b),chunk);k=len(coeff[0]);carry=[None]*(k+1);out=[]
-        for c in coeff+[[None]*k]:
-            z=self.add(c,carry,k+1);out.extend(z[:chunk]);carry=z[chunk:]+[None]*chunk
-        return out[:2*n]
+        return self.carry_product(self.convolution(split(a),split(b),chunk),chunk,n)
+
+    def constant_mul(self,a,value,width):
+        return self.mul(a,self.const(value,width))
+
+
+class PreparedFast(Fast):
+    """Specialize the public side of each large convolution before synthesis."""
+
+    def smallmul(self,a,b):
+        if max(len(a),len(b)) < 192:
+            return super().smallmul(a,b)
+        return self.karatsuba(a,b)
+
+    def constant_mul(self,a,value,width):
+        n=max(len(a),width)
+        if not value:
+            return [None]*(2*n)
+        if value==1:
+            return list(a)+[None]*(2*n-len(a))
+        chunk=n.bit_length()
+        digits=(n+chunk-1)//chunk
+        L,p,w=parameters(digits,chunk)
+        k=p.bit_length()
+        A=[list(a[i:i+chunk]) for i in range(0,len(a),chunk)]
+        A=[word+[None]*(k-len(word)) for word in A]+[[None]*k for _ in range(L-len(A))]
+        spectrum=[self.const(word,k) for word in public_spectrum(value,digits,chunk,L,p,w)]
+        coeff=self.inverse_convolution(self.fft(A,p,w),spectrum,p,w,2*digits-1)
+        return self.carry_product(coeff,chunk,n)
 
 def integer_plan(n):
     if n<1:raise ValueError('positive width required')
@@ -72,11 +124,12 @@ def integer_plan(n):
 
 def accumulator(N,c,kind=Fast):
     n=N.bit_length();b=kind(2*n+1);x=list(range(1,n+1));y=list(range(n+1,2*n+1))
-    z=b.mul(x,b.const(c,n));v=(1<<(2*n))//N
-    q=b.mul(z,b.const(v,v.bit_length()))[2*n:]
-    rem=b.sub(z,b.mul(q,b.const(N,n)),n+1);d=b.sub(rem,b.const(N,n),n+2)
+    z=b.constant_mul(x,c,n);v=(1<<(2*n))//N
+    q=b.constant_mul(z,v,v.bit_length())[2*n:]
+    rem=b.sub(z,b.constant_mul(q,N,n),n+1);d=b.sub(rem,b.const(N,n),n+2)
     reduced=b.select(d[-1],d[:n],rem[:n]);active=b.land(0,b.sub(x,b.const(N,n),n+1)[-1]);answer=b.select(active,x,reduced)
-    f=list(b.gates);b.copy(answer,y);b.gates.extend(reversed(f));return b.width,b.gates
+    f=list(b.gates);b.copy(answer,y);b.gates.extend(reversed(f))
+    return b.peak_width,b.gates
 
 def modular_plan(N,c,kind=Fast):
     if N<2 or not 0<c<N or gcd(c,N)!=1:raise ValueError('unit required')

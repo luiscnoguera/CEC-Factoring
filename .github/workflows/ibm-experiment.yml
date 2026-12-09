@@ -4,11 +4,15 @@ on:
     paths:
       - 'ibm_experiment/**'
       - 'arithmetic/**'
+      - 'cec_factor/phase_feedback.py'
+      - 'certified/**'
       - '.github/workflows/ibm-experiment.yml'
   pull_request:
     paths:
       - 'ibm_experiment/**'
       - 'arithmetic/**'
+      - 'cec_factor/phase_feedback.py'
+      - 'certified/**'
       - '.github/workflows/ibm-experiment.yml'
   workflow_dispatch:
 permissions:
@@ -21,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -r ibm_experiment/requirements-ibm.txt
+      - run: python -m pip install -r ibm_experiment/requirements-ibm.txt -r certified/requirements.txt
       - run: python -m unittest discover -s ibm_experiment -v
       - run: python -m arithmetic.circuit 3 2 --compile
       - run: python ibm_experiment/ejecutar.py --modo plan --n 10001 --semiprime --salida plan.json

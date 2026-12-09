@@ -6,10 +6,10 @@ import numpy as np
 
 if __package__:
     from .congruencias import decode_first, phase
-    from .orden import budgets
+    from .orden import optimized_budgets
 else:
     from congruencias import decode_first, phase
-    from orden import budgets
+    from orden import optimized_budgets
 
 
 def power_base(N):
@@ -48,12 +48,12 @@ def split_trial(N, exponent, base):
     return None
 
 
-def split_composite(N, seed=0, delta=Fraction(1, 10), sample=None):
-    """Input is promised composite. An inconclusive run returns None."""
-    return _split_from_module(N, seed, delta, sample, 1)
+def split_composite(N, seed=0, delta=Fraction(1, 10), sample=None, *, fourier_error=0):
+    """Split a promised composite, optionally reserving error for truncated feedback."""
+    return _split_from_module(N, seed, delta, sample, 1, fourier_error=fourier_error)
 
 
-def _split_from_module(N, seed, delta, sample, initial_M):
+def _split_from_module(N, seed, delta, sample, initial_M, *, fourier_error=0):
     """Internal route: initial_M must divide the square-group exponent for odd N.
 
     The certified wrapper establishes this precondition by exact relation tests.
@@ -65,6 +65,10 @@ def _split_from_module(N, seed, delta, sample, initial_M):
     delta = Fraction(delta)
     if not 0 < delta < 1:
         raise ValueError("delta must lie between zero and one")
+    fourier_error = Fraction(fourier_error)
+    if not 0 <= fourier_error < delta or (sample is not None and fourier_error):
+        raise ValueError("reserve Fourier error only for the built-in sampler")
+    delta -= fourier_error
     if N % 2 == 0:
         return 2, []
     root = power_base(N)
@@ -77,7 +81,7 @@ def _split_from_module(N, seed, delta, sample, initial_M):
             value = int.from_bytes(rng.bytes(size), 'big') % (1 << N.bit_length())
             if 0 < value < N:
                 return value
-    k, t = budgets(delta/2)
+    k, t = optimized_budgets(delta/2)
     M = initial_M
     trace = []
     for _ in range(k):
@@ -90,20 +94,32 @@ def _split_from_module(N, seed, delta, sample, initial_M):
             break
         element = pow(g, 2*M, N)
         if element == 1:
-            trace.append(dict(bound=B, denominator=1, bits=0))
+            trace.append(dict(bound=B, denominator=1, bits=0, base=g, element=element))
+            d = split_trial(N, 2*M, g)
+            if d is not None:
+                return d, trace
             continue
         bits = (B*B-1).bit_length()+t
         if sample is None:
             state = np.zeros(N, dtype=np.complex128)
             state[1] = 1
-            y, _ = phase(N, element, bits, state, rng)
+            if fourier_error:
+                from cec_factor.phase_feedback import retention
+                keep = retention(bits, fourier_error / k)
+            else:
+                keep = None
+            y, _ = phase(N, element, bits, state, rng, keep=keep)
         else:
             y = sample(N, element, bits, rng)
         if not isinstance(y, (int, np.integer)) or not 0 <= y < 1 << bits:
             raise ValueError("invalid phase measurement")
         _, s = decode_first(int(y), bits, B)
         M *= s
-        trace.append(dict(bound=B, denominator=s, bits=bits))
+        trace.append(dict(bound=B, denominator=s, bits=bits, base=g,
+                          element=element, measurement=int(y)))
+        d = split_trial(N, 2*M, g)
+        if d is not None:
+            return d, trace
     trials = 0
     while Fraction(1, 1 << trials) > delta/2:
         trials += 1

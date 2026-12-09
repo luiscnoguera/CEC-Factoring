@@ -12,7 +12,7 @@ test_full_permutations (test_reciprocal.ReciprocalTests.test_full_permutations) 
 test_nonunit_rejected (test_reciprocal.ReciprocalTests.test_nonunit_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 28.221s
+Ran 12 tests in 19.252s
 
 OK
 10001 logical width: 12538 X/CX/CCX: 75336

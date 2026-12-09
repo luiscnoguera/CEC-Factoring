@@ -22,7 +22,7 @@ test_tighter_exact_budgets (test_research.ResearchTests.test_tighter_exact_budge
 test_truncation_angle_bound (test_research.ResearchTests.test_truncation_angle_bound) ... ok
 
 ----------------------------------------------------------------------
-Ran 22 tests in 5.091s
+Ran 22 tests in 2.812s
 
 OK
 Verified incremental scalar certificate checks: 26

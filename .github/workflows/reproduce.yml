@@ -2,6 +2,7 @@ name: Reproduce CEC factoring
 on:
   push:
     paths:
+      - 'README.md'
       - 'cec_factor/**'
       - 'tests/*.py'
       - 'benchmark.py'
@@ -70,6 +71,8 @@ jobs:
             invariants/
             spectral/
             recursive/
+            ibm_experiment/
+            .github/workflows/
             requirements-ibm.txt
             tests/
             benchmark.py

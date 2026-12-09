@@ -1,0 +1,3 @@
+# Versions recommended in IBM Sampler quickstart, 8 December 2026.
+qiskit>=2.6.2,<3
+qiskit-ibm-runtime>=0.52,<0.53

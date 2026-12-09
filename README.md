@@ -1,6 +1,8 @@
 # CEC-Factoring — Quantum Existential Compaction
 
-CEC studies adaptive integer factoring with complete quantum resets between acquisition sessions. It preserves verified modular relations and classical measurement history, uses them to reduce subsequent order bounds, and returns a divisor only after exact verification. This review starts from `f63c2c374cd3db543bec695086c66ff18afd1447`.
+**An adaptive quantum factoring research framework combining certified algebraic compaction, reusable spectral evidence, modular reversible arithmetic, and resource optimization, with a Lean-verified deterministic core.**
+
+CEC preserves classical evidence across complete quantum resets, verifies modular relations, uses certified information to contract future order bounds, and returns factors only after exact verification. Its modular design supports several acquisition and arithmetic backends and a measured per-phase resource selector. The project is a research implementation; its formal guarantees have explicit scope and its physical advantage remains unestablished.
 
 ## Factoring and arithmetic
 
@@ -144,6 +146,23 @@ The phase selector's `limits` apply to each individual phase, not cumulative run
 The [formal mathematics module](formal/CEC.lean) machine-checks the deterministic algebraic core: relation preimages and verified lifting, minimal modular orders and their powered residual periods, certified exponent updates, public-bound contraction, semiprime totient amplification and saturation, and exact proper-factor extraction. It also checks the numerical acquisition-cap and padding inequalities. These theorems have explicit hypotheses and do not assume the factorization is known to the executable controller.
 
 Run `lean -DwarningAsError=true formal/CEC.lean` using the pinned toolchain in [lean-toolchain](lean-toolchain). [GitHub Actions](.github/workflows/lean-formal.yml) checks the proofs and records their foundational dependencies. [The theorem map and verification boundary](formal/README.md) distinguish kernel-checked algebra from the existing mathematical and experimental evidence for circuit synthesis, probabilistic recovery, complexity and implementation. No end-to-end formal verification of the entire factoring algorithm is claimed.
+
+## Scientific antecedents and attribution
+
+CEC is a research framework for adaptive quantum factoring, not a claim to have invented the individual algebraic identities or the constituent factoring algorithms. Its specific research question is whether partial spectral information and independently verified relations can be combined into a persistent classical state that reduces the cost of subsequent acquisitions under a common resource policy.
+
+| Established antecedent | Relevance to CEC |
+|---|---|
+| [Shor (1994/1997)](https://arxiv.org/abs/quant-ph/9508027) | Quantum order finding, Fourier sampling and extraction by nontrivial square roots of unity. |
+| [Sutherland (2007), *Order Computations in Generic Groups*, Algorithm 8.1 and Lemma 8.2](https://math.mit.edu/~drew/sutherland-phd.pdf) | Direct precedent for powering each new group element by an accumulated exponent divisor and multiplying that divisor by the residual order; also analyzes exponent saturation in generic abelian groups. CEC does not claim this update as new. |
+| [Dieulefait and Urroz (2024/2025), *Computing φ(N) for an RSA module with a single quantum query*](https://doi.org/10.1007/s11128-025-05008-w) ([preprint](https://arxiv.org/abs/2406.04061)) | Lemma 3.3 and Corollary 3.4 give the totient amplification identity and divisor construction used by the semiprime route. |
+| [Ekerå (2020)](https://arxiv.org/abs/2007.10044) and [Ekerå–Håstad (2017)](https://arxiv.org/abs/1702.00249) | Factoring from a random order and short discrete logarithms, respectively. |
+| [Regev (2023)](https://arxiv.org/abs/2308.06572), [Ragavan–Vaikuntanathan (2023)](https://arxiv.org/abs/2310.00899) and [Pilatte (2024)](https://arxiv.org/abs/2404.16450) | Multidimensional relation acquisition, memory-efficient Fibonacci exponentiation, robustness and unconditional guarantees for the corresponding multidimensional construction. |
+| [Gidney (2019)](https://arxiv.org/abs/1904.07356) | Linear-space reversible Karatsuba arithmetic. Smith and Hermite forms, LLL, Montgomery/Barrett reduction, NTT, semiclassical Fourier feedback and Pareto optimization are also established techniques. |
+
+The candidate CEC-specific contributions are the integration of partial phase denominators with adaptive residual precision, the transfer of certified (possibly rank-deficient) relations into scalar spectral initialization, the separation of exact certificates from tentative spectral estimates, and the joint resource policy over interchangeable acquisition and arithmetic modules. These are implemented or specified to different degrees in this repository. Scientific priority for this particular integration has not been established; an end-to-end performance advantage over leading factoring algorithms has not been demonstrated.
+
+Lean verifies the stated deterministic algebraic contracts, including classical identities that predate CEC. Formal verification establishes correctness under explicit hypotheses, not novelty, quantum speedup or correctness of every implementation. See [the formal theorem map](formal/README.md) and [the optimization review](RESEARCH.md).
 
 ## Reproduction
 

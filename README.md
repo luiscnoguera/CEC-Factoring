@@ -1,30 +1,31 @@
-# CEC-Factoring
+# CEC-Factoring — Quantum Existential Compaction
 
-Marco experimental de factorización mediante decisiones de existencia, aritmética modular y estimación de orden. La ruta de intervalos permite comprobar circuitos exactos pequeños. La ruta espectral proporciona un algoritmo cuántico ideal polinómico bajo la promesa de que N=pq con primos impares distintos p<q<2p. La realización numérica usa memoria exponencial. La ventaja física frente a los mejores algoritmos conocidos sigue abierta.
+**Compact the mathematical domain, extract information through quantum interference, retain it classically, and adapt the next independent quantum session.**
 
-**Resultado de la auditoría.** Para la ruta recursiva basta medir una fase por sesión. El denominador recuperado restringe la suma de los factores a través de la función de Euler. A error fijo bastan O(1) sesiones en la cota de peor caso sobre entradas prometidas. Con multiplicación modular reversible de coste cuadrático esto da O(n³) puertas ideales. La prueba, los antecedentes, los límites de la comparación y los resultados adversariales se encuentran en [el dictamen científico](AUDITORIA.md).
+CEC is an experimental factoring framework combining existential decisions, adaptive bisection, modular arithmetic, group invariants and quantum order estimation. The interval route provides small exact circuit controls. The spectral route gives an ideal polynomial-time quantum algorithm under the promise that N is the product of distinct odd primes p and q with p < q < 2p. Its classical numerical simulation uses exponential memory. Physical and end-to-end advantages over leading quantum factoring algorithms remain open.
 
-## Ecuación maestra de CEC
+**Independent audit result:** the recursive spectral route requires only one phase estimate per session. A correctly reconstructed partial denominator restricts the sum of the factors through Euler's totient. At fixed failure tolerance, a constant number of sessions suffices in the worst case over promised inputs. With quadratic-cost reversible modular multiplication, the ideal gate upper bound is cubic in the input bit length. See [the independent scientific audit](AUDITORIA.md) for proofs, prior art, adversarial controls and limitations.
 
-CEC organiza la factorización como una secuencia adaptativa de transformaciones algebraicas y sesiones cuánticas, con conservación exclusiva de información clásica entre sesiones independientes. El objetivo es optimizar conjuntamente el dominio, el presupuesto coherente, la anchura, el error y el tiempo total, sin imponer un número fijo de qubits.
+## CEC master equation
 
-### Compactación algebraica y espectral
+CEC models factoring as an adaptive sequence of algebraic transformations and independent quantum sessions, preserving only classical information between complete sessions. Its objective is to optimize the candidate domain, coherent workload, circuit width, reliability and total execution time together. **There is no fixed qubit-width limit.**
 
-Para la ruta de una fase, bajo la promesa $N=pq$ con primos impares distintos $p<q<2p$, definimos
+### 1. Algebraic and spectral compaction
 
-$
+For the single-phase route, assume N = pq with distinct odd primes p < q < 2p. Define
+
+```math
 \begin{aligned}
-n&=\mathrm{bitlength}(N),&
+n&=\mathrm{bitlength}(N),\\
 a&=(p+q)/2,\\
-L&=\lceil\sqrt N\rceil,&
-U&=\lfloor\sqrt{9N/8}\rfloor,\\
+L&=\lceil\sqrt{N}\rceil,\qquad U=\lfloor\sqrt{9N/8}\rfloor,\\
 \Lambda&=\mathrm{lcm}((p-1)/2,(q-1)/2).
 \end{aligned}
-$
+```
 
-Con $M_0=1$, en una trayectoria de reconstrucciones correctas se mantiene $M_j\mid\Lambda$. El estado clásico de compactación se obtiene exclusivamente a partir de $N$ y $M_j$:
+Here a is the unknown Fermat coordinate and Λ is the exponent of the group of squares modulo N. The interval [L,U] contains a. Start with M₀ = 1. Along a history of correctly reconstructed denominators, M_j divides Λ. The following state is computed entirely from the public integer N and the accumulated modulus M_j:
 
-$
+```math
 \boxed{
 \begin{aligned}
 h_j&=\gcd(2M_j,N-1),\\
@@ -35,173 +36,257 @@ C_j&=\max\left(0,1+\left\lfloor
 B_j&=\left\lfloor\frac{N+1-2(L+c_j)}{2W_j}\right\rfloor.
 \end{aligned}
 }
-$
+```
 
-La identidad auditada $2M_jh_j\mid\varphi(N)$ implica $a\equiv (N+1)/2\pmod{W_j}$. Los candidatos son $a=L+c_j+W_j k$, con $0\le k<C_j$. Para una base unidad $g_j$, una estimación de fase de $G_j=g_j^{2M_j}\bmod N$ aporta un denominador $s_j$; si se reconstruye correctamente, $s_j\mid\mathrm{ord}_N(G_j)\mid\Lambda/M_j\le B_j$.
+The audited identity
 
-$
+```math
+2M_jh_j\mid\varphi(N)
+\quad\Longrightarrow\quad
+a\equiv (N+1)/2\pmod{W_j}
+```
+
+implies that the remaining candidates have the form
+
+```math
+a=L+c_j+W_jk,\qquad 0\le k<C_j.
+```
+
+Sample a uniform base from 1 through N−1. A proper greatest common divisor with N gives an immediate classical factor. For a unit g_j, estimate one phase of multiplication by the public group element
+
+```math
+G_j=g_j^{2M_j}\bmod N.
+```
+
+A correctly reconstructed denominator s_j satisfies
+
+```math
+s_j\mid r_j,\qquad
+r_j=\mathrm{ord}_N(G_j),\qquad
+r_j\mid\Lambda/M_j,\qquad
+\Lambda/M_j\le B_j.
+```
+
+The recursive update gives the **triple compaction law**:
+
+```math
 \boxed{
 \begin{aligned}
 M_{j+1}&=M_js_j,\\
 W_{j+1}&=M_{j+1}\gcd(2M_{j+1},N-1),\\
 C_{j+1}&\le\left\lceil C_j/s_j\right\rceil,\\
-\Lambda_{j+1}&=\Lambda_j/s_j,\qquad \Lambda_j=\Lambda/M_j,\\
-B_{j+1}&\le\lfloor B_j/s_j\rfloor.
+\Lambda_{j+1}&=\Lambda_j/s_j,\\
+B_{j+1}&\le\left\lfloor B_j/s_j\right\rfloor.
 \end{aligned}
 }
-$
+```
 
-Aquí $\Lambda_j$ es el exponente del grupo imagen, no el orden de una base particular. La nueva progresión está contenida en la anterior. Para una misma base de orden $r$, la identidad correspondiente es $\mathrm{ord}(G^s)=r/\gcd(r,s)$. Una base fresca puede tener un orden individual mayor aun cuando el exponente del grupo imagen disminuya.
+In this equation, the residual group exponent is Λ_j = Λ/M_j. The new arithmetic progression is contained in the preceding one. The order of the same group element under a power satisfies
 
-En una sesión activa, con $B_j\ge1$ y margen entero de precisión $t\ge2$, basta el presupuesto de bits de fase (y de multiplicaciones modulares controladas)
+```math
+\mathrm{ord}(G^s)=\frac{r}{\gcd(r,s)},
+\qquad r=\mathrm{ord}(G).
+```
 
-$
-m_j=\max(1,\lceil\log_2(B_j^2)\rceil+t).
-$
+A fresh base may have a larger individual order even when the exponent of the group image decreases. Do not confuse the individual order with the public upper bound.
 
-Si $s_j\ge2$ y se requiere otra sesión, el presupuesto disminuye al menos dos bits a $t$ fijo. Si $s_j=1$, no se garantiza progreso. Con $C_j=1$ se comprueba exactamente si $a^2-N$ es un cuadrado y si los factores recuperados son propios; no se acepta una restricción errónea como prueba de factorización.
+For an active session with B_j ≥ 1 and integer precision padding t ≥ 2, a sufficient phase-bit and controlled modular multiplication budget is
 
-| Término | Significado |
-|---|---|
-| $N,n$ | Entero de entrada y su longitud en bits. |
-| $p,q,a,L,U$ | Factores desconocidos, coordenada de Fermat y extremos inclusivos públicos. |
-| $\Lambda,\Lambda_j$ | Exponente del grupo de cuadrados y de su imagen por potencia $M_j$; magnitudes teóricas, no datos entregados al controlador. |
-| $M_j$ | Divisor acumulado del exponente, inicialmente 1. |
-| $h_j,W_j$ | Ampliación calculada por mcd y módulo efectivo de la congruencia de Fermat. |
-| $c_j$ | Residuo canónico del desplazamiento $a-L$ módulo $W_j$. |
-| $C_j$ | Número exacto de representantes en el intervalo de Fermat. |
-| $g_j,G_j,s_j$ | Base muestreada, elemento cuya fase se estima y denominador reconstruido. |
-| $B_j$ | Cota pública del orden residual, válida en historias correctas. |
-| $m_j,t$ | Bits de fase presupuestados y margen de precisión. No son profundidad física ni cantidad de qubits. |
-
-### Ecuación maestra de recursos y tiempo
-
-Para $J$ etapas secuenciales, con barreras de dependencia, circuitos independientes de duración homogénea dentro de cada etapa, repeticiones seriales asignadas a cada circuito y costes no solapados:
-
-$
+```math
 \boxed{
-T_{\mathrm{CEC}}=T_{\mathrm{prep}}+
-\sum_{j=1}^{J}\left[
-\left\lceil\frac{S_j}{P_j}\right\rceil R_j\tau_j+
-T_{c,j}+L_j\right]+T_{\mathrm{verify}}
+m_j=\max\left(1,\left\lceil\log_2(B_j^2)\right\rceil+t\right).
 }
-$
+```
 
-Si los shots independientes se pueden distribuir libremente entre procesadores compatibles, el término cuántico se sustituye por $\lceil S_j R_j/P_j\rceil\tau_j$. Para duraciones heterogéneas o solapamiento de tareas se requiere un plan de ejecución basado en dependencias y capacidad. Las etapas adaptativas no se pueden paralelizar como si sus entradas fueran conocidas de antemano.
+For correct reconstructions with s_j ≥ 2, the candidate count and group exponent contract, and the next active phase budget decreases by at least two bits at fixed t. With s_j = 1, progress is not guaranteed. All qubits can be reset between complete phase samples. If a single candidate remains, verify exactly that a²−N is a perfect square and that the recovered factors are proper.
 
-$
+| Symbol | Meaning |
+|---|---|
+| $N,n$ | Input integer and its bit length. |
+| $p,q$ | Unknown distinct odd prime factors under the spectral promise. |
+| $a,L,U$ | Fermat coordinate and public inclusive interval endpoints. |
+| $\Lambda,\Lambda_j$ | Exponent of the original square subgroup and of its image under exponentiation by M_j; theoretical quantities not supplied to the controller. |
+| $M_j$ | Accumulated divisor of the square-group exponent; initially 1. |
+| $h_j,W_j$ | Public gcd enlargement and effective Fermat congruence modulus. |
+| $c_j$ | Canonical residue of a−L modulo W_j. |
+| $C_j$ | Exact number of representatives in the current Fermat progression. |
+| $g_j,G_j$ | Sampled unit base and element whose phase is estimated. |
+| $r_j,s_j$ | Unknown multiplicative order and reconstructed phase denominator. |
+| $B_j$ | Public upper bound on the residual order, valid on correct histories. |
+| $m_j,t$ | Phase-bit budget and precision padding; neither is physical circuit depth or total qubit count. |
+
+### 2. Master resource and time equation
+
+For J sequential scheduling stages with dependency barriers, independent equal-duration circuits within each stage, serial repetitions assigned to each circuit, and no overlapping costs:
+
+```math
+\boxed{
+\begin{aligned}
+T_{\mathrm{CEC}}={}&T_{\mathrm{prep}}\\
+&+\sum_{j=1}^{J}
+\left[
+\left\lceil\frac{S_j}{P_j}\right\rceil
+R_j\tau_j+T_{c,j}+L_j
+\right]\\
+&+T_{\mathrm{verify}}.
+\end{aligned}
+}
+```
+
+If independent shots can be freely distributed among compatible processors, replace the quantum term in each stage with
+
+```math
+\left\lceil\frac{S_jR_j}{P_j}\right\rceil\tau_j.
+```
+
+Heterogeneous durations or overlapping tasks require a dependency-aware capacity-constrained schedule. Adaptive stages cannot be parallelized as though their future inputs were known in advance.
+
+```math
 \begin{aligned}
 1\le P_j&\le\lfloor Q/w_j\rfloor,\\
 A_{\mathrm{shots}}&=\sum_{j=1}^{J}S_jR_j,\\
 G_{\mathrm{total}}&=\sum_{j=1}^{J}S_jR_jG_j,\\
-D_{\mathrm{pico}}&=\max_{1\le j\le J}D_j.
+D_{\mathrm{peak}}&=\max_{1\le j\le J}D_j.
 \end{aligned}
-$
+```
 
-| Término | Significado y unidad |
+The gate and shot sums assume homogeneous circuits within each stage. For a purely classical execution with no quantum stages, define the peak quantum depth and total quantum gates to be zero.
+
+| Symbol | Meaning and units |
 |---|---|
-| $J$ | Número de etapas de planificación, incluidas las repeticiones de etapas y los intentos fallidos. |
-| $S_j$ | Circuitos independientes de la etapa; no confundir con el número total de shots. |
-| $R_j$ | Repeticiones por circuito (shots). Las muestras de fase son estocásticas, no votos de un bit determinista. |
-| $P_j$ | Capacidad paralela realmente utilizable en la etapa, limitada también por conectividad y electrónica de control. |
-| $Q,w_j$ | Qubits disponibles y requeridos por circuito, incluidos auxiliares y sobrecoste de corrección de errores cuando corresponda; ambos expresados en la misma clase de qubits. |
-| $\tau_j$ | Duración de un shot en segundos, incluyendo ejecución, medición, realimentación y reinicio asignados a ese shot. |
-| $T_{\mathrm{prep}}$ | Tiempo de preparación clásica inicial y construcción de datos. |
-| $T_{c,j}$ | Tiempo de reconstrucción, aritmética clásica y adaptación a la etapa siguiente. |
-| $L_j$ | Latencia adicional de cola, transporte, planificación o compilación, sin duplicar costes ya contabilizados. No confundir con el extremo de Fermat $L$. |
-| $T_{\mathrm{verify}}$ | Tiempo de verificación exacta final, si no está incluido en los otros términos. |
-| $G_j,G_{\mathrm{total}}$ | Puertas por circuito y puertas ejecutadas, para una biblioteca de puertas especificada y circuitos homogéneos por etapa. |
-| $D_j,D_{\mathrm{pico}}$ | Profundidad coherente por circuito y máxima por ejecución, en capas de puertas especificadas; puede expresarse separadamente en tiempo. |
-| $A_{\mathrm{shots}}$ | Número total de ejecuciones individuales. No equivale al número de jobs IBM. |
+| $J$ | Number of scheduling stages, including retries and unsuccessful attempts. |
+| $S_j$ | Independent circuit instances in stage j, before shot repetitions. |
+| $R_j$ | Shot repetitions per circuit. Stochastic phase samples are independent data, not majority votes on a deterministic bit. |
+| $P_j$ | Achievable parallel capacity, also constrained by connectivity, mapping, control electronics and hardware availability. |
+| $Q,w_j$ | Available qubits and qubits required per circuit, including ancillas and error-correction overhead where applicable; both measured in the same class of qubits. |
+| $\tau_j$ | Seconds per shot, including gates, measurement, feedforward and reset assigned to that shot. |
+| $T_{\mathrm{prep}}$ | Initial classical preprocessing and data construction time, in seconds. |
+| $T_{c,j}$ | Classical reconstruction, arithmetic and adaptation time in stage j, in seconds. |
+| $L_j$ | Additional queue, transfer, scheduling or compilation latency in seconds, excluding costs already counted elsewhere; distinct from Fermat endpoint L. |
+| $T_{\mathrm{verify}}$ | Final exact verification time, in seconds, if not counted elsewhere. |
+| $G_j,G_{\mathrm{total}}$ | Elementary gates per circuit and total executed gates, for a specified gate library. |
+| $D_j,D_{\mathrm{peak}}$ | Coherent depth per circuit and maximum coherent depth, in specified gate layers. Coherent duration can be tracked separately. |
+| $A_{\mathrm{shots}}$ | Total individual shots, not the number of IBM jobs. |
 
-### Fiabilidad y complejidad
+### 3. Reliability and ideal complexity
 
-El presupuesto conservador de error, para un techo de trayectoria y desviaciones condicionales por shot completo, es
+A conservative global error budget, for a bounded execution trajectory with conditional full-shot deviation bounds, is
 
-$
-\boxed{\sum_{j=1}^{J}(\epsilon_j+S_jR_j\eta_j)\le\delta}
-$
-
-donde $\epsilon_j$ es el fallo ideal de la política completa de la etapa, $\eta_j$ acota la distancia de variación total condicional de un shot físico respecto a su distribución ideal y $\delta$ es la tolerancia global de fallo, incluida la abstención. No se obtiene $\eta_j$ directamente de la tasa de error de una puerta. Para decisiones booleanas deterministas, con error independiente por shot $p_j<1/2$, la mayoría de $R_j$ shots impares tiene fallo a lo sumo $\exp[-2R_j(1/2-p_j)^2]$; esta regla no se aplica directamente a estimación de fase.
-
-La auditoría demuestra para la ruta de una fase, con $k\ge2$ muestras presupuestadas y $t\ge2$:
-
-$
-P_{\mathrm{fallo,ideal}}\le 4(3/4)^{k-2}
-+\frac{k}{2(2^{t-1}-1)}.
-$
-
-Se eligen $k,t$ para reservar el error de reconstrucción y saturación; una implementación con síntesis aproximada o ruido debe reservar además sus propias contribuciones al presupuesto global. A tolerancia ideal fija, $k=O(1)$, $t=O(1)$ y $m_j=O(n)$. Suponiendo multiplicación modular reversible uniforme de $O(n^2)$ puertas de aridad acotada y espacio lineal:
-
-$
+```math
 \boxed{
-G_Q=O(n^3),\qquad
-S_{\mathrm{ideal}}=O(1),\qquad
-w_{\mathrm{lógico}}=O(n).
+\sum_{j=1}^{J}
+(\epsilon_j+S_jR_j\eta_j)\le\delta.
 }
-$
+```
 
-Son cotas del algoritmo ideal sobre cada entrada prometida, no del simulador clásico de memoria exponencial ni del compilador IBM actual. La cantidad constante de sesiones no significa profundidad constante. Los detalles de prueba y la contabilidad de síntesis se encuentran en [AUDITORIA.md](AUDITORIA.md).
+| Symbol | Meaning |
+|---|---|
+| $\epsilon_j$ | Ideal conditional failure probability of the entire stage's reconstruction and repetition policy. |
+| $\eta_j$ | Upper bound on conditional total variation distance of a full physical shot from its ideal distribution. |
+| $\delta$ | Allowed global failure probability, including inconclusive termination. |
 
-### Objetivo de optimización
+A physical gate error rate does not directly establish η_j. For deterministic Boolean decisions with independent per-shot error bounded by p_j < 1/2, an odd number of repetitions has majority error bounded by
 
-$
+```math
+\Pr(\mathrm{wrong\ majority})
+\le \exp[-2R_j(1/2-p_j)^2].
+```
+
+This rule is not directly applicable to stochastic phase estimation.
+
+The independent audit proves that for the single-phase route, with k ≥ 2 budgeted samples and t ≥ 2 precision padding bits,
+
+```math
+\boxed{
+P_{\mathrm{failure,ideal}}
+\le 4(3/4)^{k-2}
++\frac{k}{2(2^{t-1}-1)}.
+}
+```
+
+The first term bounds failure to saturate the group exponent; the second bounds incorrect finite-precision denominator reconstructions. Choose k and t to satisfy the ideal error budget. At fixed ideal failure tolerance, k and t are O(1) with respect to n. For a concrete circuit, allocate additional portions of the error budget to approximate rotation synthesis, physical noise and any other implementation errors.
+
+Assuming uniform reversible modular multiplication with O(n²) bounded-arity gates and linear logical workspace, the audited ideal complexity is
+
+```math
 \boxed{
 \begin{aligned}
-&\min_{\text{política adaptativa}} T_{\mathrm{CEC}}\\
-&\text{sujeto a:}\quad
-\Pr(\text{factor propio verificado})\ge1-\delta,\\
-&w_j\le Q,\quad D_j\le D_{\mathrm{admisible},j},\\
-&\text{presupuesto global de error y dependencias satisfechos}.
+G_Q&=O(n^3),\\
+S_{\mathrm{ideal}}&=O(1),\\
+w_{\mathrm{logical}}&=O(n).
 \end{aligned}
 }
-$
+```
 
-$D_{\mathrm{admisible},j}$ es un límite de coherencia de diseño, medido en la misma unidad que $D_j$. En la ruta de Fermat, una restricción correcta con un solo candidato permite la verificación final; un mcd propio también puede terminar antes. Si los costes son aleatorios, el objetivo puede expresarse como esperanza del tiempo bajo una política con presupuesto de fallo, reportando además un límite o cuantil de coste. Las abstenciones, los reinicios y los intentos sin progreso se contabilizan. No hay un límite artificial de anchura.
+These are gate, session and logical-width upper bounds for each promised input at fixed failure tolerance. A constant number of sessions does not imply constant coherent depth. The exponential-memory classical simulator and the current IBM compiler have different costs and do not realize these bounds as physical performance measurements. See [the scientific audit](AUDITORIA.md) for the proof and arithmetic synthesis accounting.
 
-### Comparación de recursos
+### 4. Global optimization objective
 
-El control reproducible $N=31877$, semilla 11 y $\delta=0.1$ muestra 97 bloques controlados en dos sesiones para el controlador conjunto frente a 35 bloques en una sesión para el controlador auditado de una fase: una reducción del 63.92% en ese control ideal. El dominio admite también seis comprobaciones clásicas de raíz después de aplicar la paridad.
+```math
+\boxed{
+\begin{aligned}
+&\min_{\mathrm{adaptive\ policy}}T_{\mathrm{CEC}}\\
+&\Pr(\mathrm{verified\ proper\ factor})\ge1-\delta,\\
+&w_j\le Q,\qquad D_j\le D_{\mathrm{allowed},j},\\
+&\sum_{j=1}^{J}(\epsilon_j+S_jR_j\eta_j)\le\delta.
+\end{aligned}
+}
+```
 
-La cota cúbica coincide con la escala de puertas de una formulación convencional de Shor con multiplicador cuadrático. La ecuación maestra permite estudiar condiciones de ventaja parcial: una sesión posterior requiere menos bloques que una referencia fija de $b$ bloques si $m_j<b$. No demuestra una ventaja temporal total: deben cobrarse todas las sesiones previas, el coste de adquirir $M_j$, la compilación, los errores y el procesamiento clásico, y comparar con Shor optimizado, Ekerå–Håstad y Regev bajo la misma probabilidad de éxito. Véanse los antecedentes y los controles adversariales en [el dictamen científico](AUDITORIA.md).
+The constraints include all resource feasibility and scheduling dependencies. D_allowed,j is a design coherence limit measured in the same units as D_j. A valid singleton Fermat progression permits final verification, while a proper gcd may terminate earlier. For random costs, minimize expected time under a bounded-failure policy and also report a cost bound or quantile. Charge all abstentions, restarts, unsuccessful samples and classical processing.
 
-## Ejecución local
+### 5. Resource comparison and scientific scope
 
-Desde la raíz, con Python 3.11 o 3.12:
+The reproducible control N = 31877, seed 11, global ideal tolerance δ = 0.1, verifies the factorization 127 × 251 with both controllers.
 
-~~~sh
+| Controller | Sessions used | Controlled multiplication blocks per session | Total blocks |
+|---|---:|---|---:|
+| Joint-phase controller | 2 | 50, 47 | 97 |
+| Audited single-phase controller | 1 | 35 | 35 |
+
+**63.92% fewer controlled multiplication blocks** in this particular ideal comparison. The same small domain also admits six classical integer-square-root checks after applying parity. The control validates the adaptive mechanism, not an end-to-end quantum advantage.
+
+The cubic ideal gate bound matches the asymptotic gate-count scale of conventional Shor order finding under quadratic-cost reversible multiplication and fixed failure tolerance. The master equation makes partial resource comparisons explicit: a later CEC session uses fewer controlled blocks than a fixed reference of b blocks whenever m_j < b. This excludes no acquisition costs from a full comparison: charge the earlier sessions, acquisition of M_j, compilation, physical errors, repetitions and classical processing. A reduction of blocks is not automatically a reduction in native coherent depth.
+
+Compare with optimized Shor, Ekerå–Håstad and Regev under matched input promises, success probability, gate libraries, arithmetic and physical resource accounting. No general end-to-end superiority, physical QPU success, or practical RSA-scale factorization is claimed. See the [independent audit](AUDITORIA.md) for literature, proof details and counterexamples.
+
+## Local execution
+
+From the repository root, using Python 3.11 or 3.12:
+
+```sh
 python -m pip install -r spectral/requirements.txt
 python -m demo.run 10001 --known-composite
 OPENBLAS_NUM_THREADS=1 python -m recursive.orden 31877 --seed 11 --delta 1/10
 OPENBLAS_NUM_THREADS=1 python recursive/congruencias.py 31877 --seed 11
 OPENBLAS_NUM_THREADS=1 python -m recursive.controles
-~~~
+```
 
-La promesa de composición solo garantiza la presencia de un divisor en el dominio completo. La promesa espectral además fija la familia de entradas. Ningún comando anterior recibe p, q ni su orden. Cada factor devuelto se verifica exactamente. Un resultado inconcluso deja abierta la factorización.
+The composite-input promise guarantees a divisor only within the full divisor domain. The spectral promise additionally restricts the input family. None of these commands supplies p, q or their multiplicative orders to the controller. Every returned factor is verified exactly. An inconclusive result leaves the factorization unresolved.
 
-## Componentes y costes
+## Components and costs
 
-| Componente | Qué calcula | Coste o restricción dominante |
+| Component | What it computes | Dominant cost or constraint |
 |---|---|---|
-| [Intervalos](cec_factor/) y [demo](demo/) | Existencia exacta ideal en bloques de cuatro y localización por bisección | Hasta un número exponencial de posiciones. La preparación clásica ya permite decidir cada bloque. |
-| [Invariantes](invariants/) | Productos de intervalos, mcd, suavidad y traza | El mcd de un intervalo detecta no unidades. En prefijos identifica el menor factor. |
-| [Orden](spectral/) | Fase iterativa de una base elevada a una potencia y acumulación de denominadores | La separación de factores depende de la base. |
-| [Congruencias conjuntas](recursive/congruencias.py) | Dos fases sobre el mismo registro de trabajo | El reinicio completo es válido al final del par. |
-| [Congruencias de orden](recursive/orden.py) | Una fase y actualización clásica con la función de Euler | Reinicio completo después de cada fase. La opción delta fija el presupuesto ideal de todo el intento. |
-| [Recursos](resource_model/) | Planificación por etapas y error de decisiones booleanas | Requiere capacidad, duración, dependencia y modelo de error explícitos. |
-| [Integración IBM](ibm_experiment/) | Circuito dinámico para orden de una base fija, con plan y simulador de ruido | Compilación local comprobada. La ejecución de la variante adaptativa completa en QPU está pendiente. |
+| [Intervals](cec_factor/) and [demo](demo/) | Exact ideal existence decisions on four-position blocks and binary localization | Potentially exponentially many positions; classical preprocessing already allows each block to be decided. |
+| [Invariants](invariants/) | Interval products, gcd, smoothness thresholds and trace identities | An arbitrary interval gcd detects nonunits; a prefix identifies the least prime factor. |
+| [Spectral order finding](spectral/) | Iterative phase estimation of a powered base and denominator accumulation | Successful factor separation depends on the base. |
+| [Joint-phase congruences](recursive/congruencias.py) | Two phases on a shared coherent work register | Complete reset is valid only after the pair. |
+| [Order congruences](recursive/orden.py) | One phase followed by classical reconstruction using Euler's totient | Complete reset after each sample; the delta option sets the ideal failure budget for the entire attempt. |
+| [Resource model](resource_model/) | Stage scheduling and Boolean-decision error accounting | Requires explicit capacity, duration, dependency and error assumptions. |
+| [IBM integration](ibm_experiment/) | Dynamic circuit for fixed-base order estimation, resource planning and noise simulation | Local compilation checked; full adaptive physical QPU execution remains pending. |
 
-## Estado matemático
+## Mathematical status
 
-Sean L=⌈√N⌉, U=⌊√(9N/8)⌋ y a=(p+q)/2. Sea M un divisor acumulado del exponente Λ=mcm((p−1)/2,(q−1)/2) del grupo de cuadrados. Inicialmente M=1. Se escoge una base uniforme entre 1 y N−1. Un mcd propio termina la ejecución por vía clásica. Para una unidad se estima una fase de la multiplicación por g^(2M) a partir de |1⟩. Un denominador correctamente reconstruido s divide Λ/M. Se actualiza M a Ms.
+The single-phase controller maintains the invariant that M divides the square-group exponent on a correctly reconstructed history. Finite-precision samples can yield incorrect constraints. The controller limits attempts and restarts its accumulator when a constraint is empty or exact verification fails. A returned proper factor pair is always verified independently. Only classical information survives between independent sessions.
 
-Con h=mcd(2M,N−1), la coordenada a satisface a ≡ (N+1)/2 (mod Mh). Se cuentan exactamente sus representantes en [L,U]. Si solo queda uno, se verifica si a²−N es un cuadrado y si (a−b)(a+b)=N con factores propios. Un dato de fase puede ser incorrecto. El controlador limita el número de intentos y reinicia el acumulador ante una restricción vacía o una verificación fallida. Se conservan exclusivamente datos clásicos entre sesiones.
+For exact binary existence decisions, a positive domain with C candidates can be reduced to one in at most ceil(log₂ C) decisions. This counts oracle queries, not the cost of evaluating the oracle. The bounded interval route can still take exponential work. The nine-wire CRT kernel is a particular small circuit, not a project-wide width constraint.
 
-La cota cúbica usa n=bit_length(N), error global fijo, puertas lógicas, ancillas y aritmética reversible adecuada. El ancho, la latencia de realimentación, la profundidad máxima, las puertas totales, las repeticiones, los qubits físicos y el tiempo transcurrido son recursos distintos. El núcleo CRT particular usa nueve hilos. El marco admite anchura variable.
+The short-discrete-log branch is an open research direction: fixed-dimensional integer programming can find feasible points in its constraints, but a polynomial high-probability bound on the size of the candidate list and the cost of obtaining useful samples still needs proof. The two-phase construction is preserved as a reference, while the audited single-phase controller is the preferred spectral route.
 
-## Verificación y controles
+## Verification and controls
 
-~~~sh
+```sh
 export OPENBLAS_NUM_THREADS=1
 python -m unittest discover -s tests -v
 python -m unittest resource_model.test_model demo.test_demo -v
@@ -213,8 +298,22 @@ python -m pip install -r ibm_experiment/requirements-ibm.txt
 python -m unittest discover -s ibm_experiment -v
 python ibm_experiment/ruido.py
 python ibm_experiment/ejecutar.py --modo plan --n 10001 --semiprime
-~~~
+```
 
-El experimento reproducible para 31877 y semilla 11 verifica 127 × 251. Con delta=1/10 la variante de orden usa una sesión de 35 bits de fase. El mismo dominio admite una comprobación clásica de solo seis candidatos después de aplicar la paridad. El caso ilustra el funcionamiento del controlador. Para comparar algoritmos hacen falta tamaños crecientes, una distribución de entradas y presupuestos comparables de éxito y coste.
+The independent audit reported 43 passing local tests, including new regression tests for budget accounting and incomplete spectral measurements. The single-phase example with seed 11 requires one 35-bit phase session at delta = 1/10. Seed 34 illustrates a two-session contraction from six candidates to two and from 35 controlled blocks to 32. These are small ideal numerical controls. The noise simulations are not calibrated to physical hardware: for N = 10001, uniformly random measurements gave 9/30 verified factors, compared with 10/30 at the highest simulated block-noise setting. This negative control is essential to interpreting the results.
 
-Las instrucciones para un experimento IBM con credenciales propias se encuentran en [la guía de integración](ibm_experiment/README.md). Las pruebas del repositorio se pueden ejecutar sin enviar trabajos físicos.
+The IBM integration was compiled locally in the audited SDK environment. A physical experiment using your own credentials is described in the [IBM integration guide](ibm_experiment/README.md). Repository tests can run without submitting physical jobs. Remote dry-run placeholder data must not be interpreted as physical measurements.
+
+See [GitHub Actions](https://github.com/luiscnoguera/CEC-Factoring/actions) for reproducibility checks. The full audit, including proofs and corrections, is preserved in [AUDITORIA.md](AUDITORIA.md), in its original language. Technical filenames and command-line flags are preserved to keep the existing implementation reproducible.
+
+## Selected references
+
+- [Shor — Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer](https://arxiv.org/abs/quant-ph/9508027)
+- [Beauregard — Circuit for Shor's algorithm using 2n+3 qubits](https://arxiv.org/abs/quant-ph/0205095)
+- [Ekerå and Håstad — Quantum algorithms for computing short discrete logarithms and factoring RSA integers](https://eprint.iacr.org/2017/077)
+- [Ekerå — On the success probability of quantum order finding](https://arxiv.org/abs/2201.07791)
+- [Dieulefait and Jiménez Urroz — Related recovery of Euler's totient from orders](https://doi.org/10.1007/s11128-025-05008-w)
+- [Regev — An Efficient Quantum Factoring Algorithm](https://arxiv.org/abs/2308.06572)
+- [Lenstra — Integer programming with a fixed number of variables](https://doi.org/10.1287/moor.8.4.538)
+
+CEC studies the integration of established mathematical and quantum primitives through adaptive existential compaction and explicit resource optimization. It does not claim priority for these primitives.

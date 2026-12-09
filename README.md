@@ -1,4 +1,17 @@
-# CEC-Factoring — temporal compaction, V0.2
+# CEC-Factoring — V0.3 resource model
+
+V0.3 adds a proved resource-accounting layer to the V0.2 factoring prototype below. See [mathematical proofs and assumptions](resource_model/PROOFS.md), [resource model](resource_model/model.py), and [regression tests](resource_model/test_model.py). The model supports variable circuit width; only the existing nine-wire kernel is implemented. It does not prove a general efficient interval oracle or a quantum speedup.
+
+From the repository root:
+
+```sh
+python -m unittest resource_model.test_model -v
+python -m resource_model.model
+```
+
+The five resource-model tests passed locally, covering 125,250 bisection target cases, 1,034 prime-residue cases, 195 CRT interval counts, all nine digital-root classes, 24 conditional error-budget comparisons, and schedule checks. An illustrative, unmeasured schedule with 1,024 stages, three independent segment decisions per stage, 144 usable qubits, nine wires per circuit, 97 repetitions and 1 ms per shot has a nominal quantum duration of 99.328 s. The assumed constant segment count, timing, physical concurrency and error model have not been demonstrated for general factoring. See the proof note for conditions and the exact arithmetic calculation.
+
+## V0.2 baseline (preserved)
 
 Research prototype: bounded existential integer factoring with nine-qubit reversible CRT segments. Extends CEC-Factor V0.1. The mathematical result is exact in the ideal gate model; the implementation is not a polynomial-time factoring algorithm, not a demonstrated quantum speedup, and not a practical RSA attack. No physical hardware execution is claimed.
 

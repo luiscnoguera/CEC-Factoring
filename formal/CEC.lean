@@ -355,6 +355,63 @@ theorem padding_10_sufficient : 40 * 13 ≤ 2 * (2^(10-1)-1) := by decide
 theorem padding_9_insufficient : 2 * (2^(9-1)-1) < 40 * 13 := by decide
 
 
+
+/-- A verified root of unity different from both global signs produces a
+proper gcd. The input root is represented in the canonical interval. -/
+theorem nontrivial_square_root_factor (N x : Nat)
+    (hx : 1 < x) (hplus : x+1 < N) (hsq : (x*x)%N = 1) :
+    ∃ q : Nat, 1 < Nat.gcd N (x-1) ∧
+      1 < q ∧ Nat.gcd N (x-1) * q = N := by
+  have hprod : (x-1)*(x+1) = x*x-1 := by
+    have h := congrArg (fun t : Nat => t*x) (show x-1+1=x by omega)
+    simp only [Nat.add_mul, Nat.one_mul] at h
+    rw [Nat.mul_add, Nat.mul_one]
+    omega
+  have hdiv : N ∣ (x-1)*(x+1) := by
+    rw [hprod]
+    have h := Nat.mod_add_div (x*x) N
+    rw [hsq] at h
+    exact ⟨(x*x)/N, by omega⟩
+  have hgpos : 0 < Nat.gcd N (x-1) :=
+    Nat.gcd_pos_of_pos_left _ (by omega)
+  have hglt : Nat.gcd N (x-1) < N :=
+    Nat.lt_of_le_of_lt (Nat.gcd_le_right N (by omega)) (by omega)
+  have hgn : Nat.gcd N (x-1) ≠ 1 := by
+    intro h
+    have hd := (Nat.dvd_gcd_mul_iff_dvd_mul
+      (k := N) (n := x-1) (m := x+1)).2 hdiv
+    rw [h, Nat.one_mul] at hd
+    have hle := Nat.le_of_dvd (show 0 < x+1 by omega) hd
+    omega
+  exact gcd_factor_sound N (x-1) (by omega) hglt
+
+/-- A trivial generator can be omitted from a modular product. -/
+theorem omit_identity_factor (N x y : Nat) (hy : y%N = 1) :
+    (x*y)%N = x%N := by
+  rw [Nat.mul_mod, hy, Nat.mul_one]
+  simp
+
+/-- The deterministic part of one certified CEC transition. -/
+theorem certified_transition (N E M s : Nat)
+    (hM : M ∣ E) (hs : s ∣ E/M) :
+    M*s ∣ E ∧
+      E/(M*s) = (E/M)/s ∧
+      (N-1)/(2*(M*s)) = ((N-1)/(2*M))/s ∧
+      (N-1)/(2*(M*s)) ≤ (N-1)/(2*M) :=
+  ⟨compact_update E M s hM hs, compact_residual E M s,
+    compact_bound N M s, compact_bound_nonincrease N M s⟩
+
+/-- Adding choices cannot remove a previously achievable resource bound.
+The two predicates describe feasibility under identical constraints. -/
+theorem preserve_feasible_bound {P : Type} (old new : P → Prop)
+    (cost : P → Nat) (budget : Nat)
+    (h : ∀ p, old p → new p)
+    (witness : ∃ p, old p ∧ cost p ≤ budget) :
+    ∃ p, new p ∧ cost p ≤ budget := by
+  obtain ⟨p, hp, hc⟩ := witness
+  exact ⟨p, h p hp, hc⟩
+
+
 end Arithmetic
 
 -- Closed arithmetic checks use kernel-checked decidability.
@@ -382,5 +439,9 @@ example : VerifiedFactor 1067 11 := by
 #print axioms semiprime_saturation
 #print axioms totient_stride_growth
 #print axioms verified_factor_sound
+#print axioms nontrivial_square_root_factor
+#print axioms omit_identity_factor
+#print axioms certified_transition
+#print axioms preserve_feasible_bound
 
 end CEC

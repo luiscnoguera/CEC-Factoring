@@ -5,7 +5,7 @@ test_quotient_invariant (test_congruencias.Tests.test_quotient_invariant) ... ok
 test_recovery_and_verification (test_congruencias.Tests.test_recovery_and_verification) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 1.398s
+Ran 5 tests in 1.036s
 
 OK
 CRT checks: 11025

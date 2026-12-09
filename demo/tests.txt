@@ -7,7 +7,7 @@ test_intervals (demo.test_demo.DemoTests.test_intervals) ... ok
 test_unknown_and_budget (demo.test_demo.DemoTests.test_unknown_and_budget) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 1.366s
+Ran 5 tests in 1.064s
 
 OK
 Exact adaptive interval comparisons: 1581

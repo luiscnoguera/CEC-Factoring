@@ -1,6 +1,6 @@
 # CEC-Factoring — Quantum Existential Compaction
 
-CEC studies how much classical information can survive a complete quantum reset during factoring, and how that information changes the cost of the next circuit. The new reference implementations cover arbitrary distinct odd semiprimes and verified splitting of general composites. All numerical runs in this branch use classical simulators. No physical advantage over the leading factoring algorithms has been demonstrated.
+CEC studies how much classical information can survive a complete quantum reset during factoring, and how that information changes the cost of the next circuit. The new reference implementations cover arbitrary distinct odd semiprimes and verified splitting of general composites. All numerical runs reported here use classical simulators. No physical advantage over the leading factoring algorithms has been demonstrated.
 
 ## Results and executable methods
 
@@ -10,7 +10,8 @@ CEC studies how much classical information can survive a complete quantum reset 
 | Square-group exponent | A proper divisor of any promised composite with bounded failure. Even inputs and perfect powers admit classical exits. | [General theorem](GENERAL.md) · [Splitter](recursive/general.py). The one-acquisition extension to complete prime factorization is theoretical. |
 | Short same-base Fourier shots | Three independent shots per batch with full resets. Exact rational LLL reconstructs the order with probability greater than one half per batch. | [Proof, noise-free sampling obstruction and limits](PHASE.md) · [Verified splitter](recursive/short_split.py) |
 | Interval projection | A deterministic exact decision on a supplied public interval using at most a constant times one plus the cube of its width times the local curvature factor. | [Exact bound and comparison with Lehman and Coppersmith](INTERVAL.md) · [Implementation](invariants/interval_linear.py) |
-| Fast modular arithmetic | A shared arithmetic improvement gives subcubic logical gate count at linear logical width. | [Reversible construction and scientific baselines](COMPARISON.md) · [Classical basis specification](arithmetic/reciprocal.py). [Explicit reversible circuit and resource counts](arithmetic/README.md). The executable uses superlinear scratch; the theoretical linear-workspace construction and device-specific routing remain open. |
+| Fast modular arithmetic | Shared theoretical subcubic and explicit near-quadratic gate bounds, with different workspace tradeoffs. | [Reversible construction and scientific baselines](COMPARISON.md) · [Classical basis specification](arithmetic/reciprocal.py). [Explicit reversible circuit and resource counts](arithmetic/README.md). The executable uses superlinear scratch; the theoretical linear-workspace construction and device-specific routing remain open. | 
+| Certified quotient compaction | Exact preimages, rank-deficient torsion certificates and dimension compaction. | [Proofs and implementation](certified/README.md) · [Finite-grid LLL experiment](certified/pooled.py) |
 
 For a semiprime write $E=\mathrm{lcm}(p-1,q-1)/2$. Only $N$ and the accumulated classical integer $M$ are needed to build the next phase experiment. On a correctly decoded trajectory,
 
@@ -35,10 +36,66 @@ The explicit bounded-arity synthesis in [arithmetic/circuit.py](arithmetic/circu
 
 The optimization state includes full classical history whenever the noise model or decoder needs it. For each action, expected time, work and failure probability compose by conditional expectation; worst-case coherent depth and width compose by maxima over successors after accounting for parallel allocation. The achievable resource vectors form a Pareto frontier. [Formal recursion and information assumptions](OPTIMIZATION.md)
 
-## Reproduce the new results
+## CEC master equation — certified modular compaction
+
+The persistent algebraic state separates deterministic certificates from probabilistic measurements. A dictionary of unit roots defines the original square-group map. H contains only verified column relations, M_c is a deterministically certified divisor of the square-group exponent E, and the policy history contains raw measurements, budgets and provenance. The spectral controller's tentative M is a separate correct-history quantity.
+
+```math
+\begin{aligned}
+\mathcal S_j&=(N,\mathbf b_j,H_j,M_{c,j},\mathcal H_j),\\
+\mathcal R_j&=H_j\mathbb Z^{r_j}\subseteq\ker f,\qquad
+f(z)=\prod_i b_i^{2z_i}\bmod N.
+\end{aligned}
+```
+
+A new acquisition view A transports relations by exact integer preimage. An accepted proposal lifts into the original coordinates; an independently verified proper gcd can terminate even if the proposal is not a relation.
+
+```math
+\boxed{
+\begin{aligned}
+\mathcal R_A&=\{z:Az\in\mathcal R_j\},\\
+(\mathcal R_A)_B&=\mathcal R_{AB},\\
+M_{c,j+1}&=M_{c,j}s_j,\qquad s_j\mid E/M_{c,j},\\
+d_i'&=d_i/\gcd(d_i,M_{c,j}),\\
+d_{\mathrm{retained}}&=d-r+\#\{i\le r:d_i'>1\}.
+\end{aligned}}
+```
+
+Here A and B are compatible integer coordinate maps (not spectral order bounds), d is the dictionary dimension, r is the rank of H, and d_i are its positive Smith invariant factors. Every omitted axis represents an identity generator after powering. The new view generates the same powered subgroup, but may destroy small-base arithmetic advantages. Retain the original view. A rank-deficient relation can suffice to certify selected prime-power components of the residual exponent. [The certified controller](certified/controller.py) rebuilds a deterministic module from verified relations and initializes the general spectral splitter with it; the original entry point still starts at 1. Proofs, exact algorithms and negative controls: [certified quotient compaction](certified/README.md).
+
+The public residual order bound for an odd input is floor((N−1)/(2M_c)). At fixed H the represented dimension and torsion potential cannot increase when M_c grows by certified divisibility. This is a statement about the representation, not automatic physical depth improvement.
+
+The resource objective remains a constrained policy optimization, not a claim that the optimal policy can be computed for free:
+
+```math
+\boxed{
+\begin{aligned}
+&\inf_{\pi}\mathbb E[T_{\mathrm{CEC}}(\pi)]\\
+&\Pr_{\pi}(\mathrm{verified\ proper\ factor})\ge1-\delta,\\
+& W_{\pi}\le Q,\quad D_{\pi}\le D_{\mathrm{allowed}}.
+\end{aligned}}
+```
+
+For the finite action library, use the conditional-expectation and peak-resource recursion in [OPTIMIZATION.md](OPTIMIZATION.md). The grouped stage scheduling equation and global error budget are given below. Preserve earlier policies and separately charge all exploration, compilation, classical verification, selection and retries. A bounded exploratory prefix followed by the unchanged independent fallback retains its failure guarantee, but may add work.
+
+### Arithmetic backends and current ideal bounds
+
+| Backend | Logical gate upper bound, fixed error | Logical width upper bound | Status |
+|---|---|---|---|
+| Quadratic reversible multiplier | O(n³) | O(n) with linear workspace | Established conditional construction |
+| Gidney linear-space Karatsuba | O(n^2.585) | O(n) | Published arithmetic construction; not compiled here |
+| Explicit Karatsuba | O(n^2.585) | O(n^1.585) | Gate generator and basis tests |
+| Explicit NTT | O(n² log² n) | O(n log² n) | Gate generator and basis tests |
+| Faster reversible multiplication | O(n² log n) | Depends on construction | Theoretical target, not implemented here |
+
+The first four bounds use the existing ideal one-dimensional spectral controller with constant session cap at fixed error. They are compositional upper bounds, not measured full-circuit costs. In general, with a clean modular multiplier costing A(n) gates, rotation synthesis yields O(n A(n)+n² log n) gates. The arithmetic improvements also apply to Shor. The NTT construction is unconditional using Linnik's theorem to bound the field-prime bit length; its compiler can be expensive. At N=5,c=2 its logical gate count is much greater than explicit Karatsuba's. No finite-size crossover is established.
+
+The multidimensional route is experimental: it retains verified LLL proposals, exact coordinate transport and a classical Fibonacci recurrence reference. Its small finite-grid FFT simulator is exponential; neither the full Gaussian Regev circuit nor the Ragavan–Vaikuntanathan space-optimized implementation or its recovery guarantees have been reproduced. Do not combine their short-session complexity with CEC's constant session cap without a new proof. See [the scientific baselines](COMPARISON.md).
+
+## Reproduce the results
 
 ~~~sh
-python -m pip install -r spectral/requirements.txt
+python -m pip install -r certified/requirements.txt
 export OPENBLAS_NUM_THREADS=1
 python -m recursive.totient 1067
 python -m recursive.short_split 1067
@@ -46,6 +103,10 @@ python -m unittest discover -s recursive -v
 python -m unittest discover -s invariants -v
 python -m unittest discover -s arithmetic -v
 python -m arithmetic.circuit 10001 2
+python -m arithmetic.ntt 5 2
+python -m unittest discover -s certified -v
+python -m certified.pooled
+python -m certified.controls
 ~~~
 
 With seed 2026, the totient controller verified 11 times 97 after one 25-bit phase shot. The short splitter recovered a squared-base order of 240 from three fresh shots and verified the divisor 11. These small controls exercise different paths. For a public order bound of $2^{128}$ the three-shot schedule uses 183 phase bits per shot versus 256 before padding for the full-precision rational decoder. At $2^{16}$ the corresponding figures are 33 and 32; the short schedule need not save any depth on small instances. The cap on attempts and the complete classical decoder must be included when comparing success probabilities and total work.

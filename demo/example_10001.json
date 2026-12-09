@@ -102,7 +102,7 @@
   "hardware_shots_returned": 0,
   "requested_shots_per_circuit": 101,
   "agreement": "13/20",
-  "elapsed_s": 0.00733209300000226,
+  "elapsed_s": 0.012030960000004143,
   "records": [
     {
       "label": "controls",
@@ -122,7 +122,7 @@
         "7c9326290a9237c558e5348a1382b0a7b76a3c56d021133ac620ba47420e2282",
         "efcd83b70905e73993ad1f704e12c11f826602d0a3c600e4fc8dc3c330629d53"
       ],
-      "elapsed_s": 0.00015372000000013486
+      "elapsed_s": 0.00021373900000298818
     },
     {
       "label": {
@@ -188,7 +188,7 @@
         "aa73250490453e4abd54a59b8111d7861ad947d60eccbc2f63297d78891f8c92",
         "3d01daddb07557811fb546abc7a7993d03369a1fbf1712a8bd5081878c823368"
       ],
-      "elapsed_s": 0.0028480499999972153
+      "elapsed_s": 0.005118148999997629
     },
     {
       "label": {
@@ -230,7 +230,7 @@
         "609f2ab49768e80869d7472ae70678d72742c66db8edbf935d9de9b222ad348f",
         "7c6df787b31a95769ae0ae1760a3cdb2c81454d45c0927775cd51aed5f54a344"
       ],
-      "elapsed_s": 0.0010012509999910435
+      "elapsed_s": 0.0016417260000025635
     },
     {
       "label": {
@@ -272,7 +272,7 @@
         "609f2ab49768e80869d7472ae70678d72742c66db8edbf935d9de9b222ad348f",
         "7c6df787b31a95769ae0ae1760a3cdb2c81454d45c0927775cd51aed5f54a344"
       ],
-      "elapsed_s": 0.0010554159999998092
+      "elapsed_s": 0.001662616000004391
     }
   ]
 }

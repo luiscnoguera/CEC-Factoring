@@ -2,13 +2,17 @@ test_arbitrary_accumulator (test_circuit.CircuitTests.test_arbitrary_accumulator
 test_exact_clifford_t (test_circuit.CircuitTests.test_exact_clifford_t) ... ok
 test_large_sample (test_circuit.CircuitTests.test_large_sample) ... ok
 test_permutation_and_cleanup (test_circuit.CircuitTests.test_permutation_and_cleanup) ... ok
+test_constant_ntts (test_modular_optimization.ModularOptimizationTests.test_constant_ntts) ... ok
+test_montgomery_with_padded_and_nonunit_inputs (test_modular_optimization.ModularOptimizationTests.test_montgomery_with_padded_and_nonunit_inputs) ... ok
+test_narrow_exact_action (test_modular_optimization.ModularOptimizationTests.test_narrow_exact_action) ... ok
+test_selector_limits (test_modular_optimization.ModularOptimizationTests.test_selector_limits) ... ok
 test_modular (test_ntt.NTTTests.test_modular) ... ok
 test_ntt_integer (test_ntt.NTTTests.test_ntt_integer) ... ok
 test_full_permutations (test_reciprocal.ReciprocalTests.test_full_permutations) ... ok
 test_nonunit_rejected (test_reciprocal.ReciprocalTests.test_nonunit_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 13.878s
+Ran 12 tests in 28.221s
 
 OK
 10001 logical width: 12538 X/CX/CCX: 75336

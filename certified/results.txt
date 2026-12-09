@@ -11,9 +11,18 @@ test_lll_proposals (test_quotient.QuotientTests.test_lll_proposals) ... ok
 test_mixed_rank_one (test_quotient.QuotientTests.test_mixed_rank_one) ... ok
 test_partial_gcd (test_quotient.QuotientTests.test_partial_gcd) ... ok
 test_random_preimages (test_quotient.QuotientTests.test_random_preimages) ... ok
+test_cached_smith_and_iterables (test_research.ResearchTests.test_cached_smith_and_iterables) ... ok
+test_exact_fourier_law_and_nonidentifiability (test_research.ResearchTests.test_exact_fourier_law_and_nonidentifiability) ... ok
+test_general_and_adversarial_readouts (test_research.ResearchTests.test_general_and_adversarial_readouts) ... ok
+test_incremental_exact_hnf (test_research.ResearchTests.test_incremental_exact_hnf) ... ok
+test_planned_adaptive_controller (test_research.ResearchTests.test_planned_adaptive_controller) ... ok
+test_recycled_grid_matches_exact_joint_law (test_research.ResearchTests.test_recycled_grid_matches_exact_joint_law) ... ok
+test_retained_evidence_and_corruption_are_bounded (test_research.ResearchTests.test_retained_evidence_and_corruption_are_bounded) ... ok
+test_tighter_exact_budgets (test_research.ResearchTests.test_tighter_exact_budgets) ... ok
+test_truncation_angle_bound (test_research.ResearchTests.test_truncation_angle_bound) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 2.894s
+Ran 22 tests in 5.091s
 
 OK
 Verified incremental scalar certificate checks: 26

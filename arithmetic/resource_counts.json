@@ -22,5 +22,17 @@
       "t": 77544
     },
     "all_to_all_depth": 7592
+  },
+  "paired_clifford_t": {
+    "width": 12538,
+    "gates": 230424,
+    "operations": {
+      "x": 5326,
+      "h": 38772,
+      "t": 38772,
+      "cx": 108782,
+      "tdg": 38772
+    },
+    "all_to_all_depth": 5415
   }
 }

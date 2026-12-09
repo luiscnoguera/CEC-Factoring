@@ -19,7 +19,7 @@ test_all_divisors (test_totient.TotientTests.test_all_divisors) ... ok
 test_unbalanced_and_corrupt (test_totient.TotientTests.test_unbalanced_and_corrupt) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 1.512s
+Ran 19 tests in 1.674s
 
 OK
 CRT checks: 11025

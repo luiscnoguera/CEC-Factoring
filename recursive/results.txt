@@ -3,9 +3,13 @@ test_group_identity_and_congruence (test_congruencias.Tests.test_group_identity_
 test_joint_distribution (test_congruencias.Tests.test_joint_distribution) ... ok
 test_quotient_invariant (test_congruencias.Tests.test_quotient_invariant) ... ok
 test_recovery_and_verification (test_congruencias.Tests.test_recovery_and_verification) ... ok
+test_every_divisor_of_square_exponent (test_orden.OrderTests.test_every_divisor_of_square_exponent) ... ok
+test_exact_budget (test_orden.OrderTests.test_exact_budget) ... ok
+test_ideal_and_classical_singleton (test_orden.OrderTests.test_ideal_and_classical_singleton) ... ok
+test_zero_signal_abstains_and_uniform_is_verified (test_orden.OrderTests.test_zero_signal_abstains_and_uniform_is_verified) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 1.036s
+Ran 9 tests in 1.138s
 
 OK
 CRT checks: 11025

@@ -4,11 +4,12 @@ test_limits_and_readout (test_factor.TestFactor.test_limits_and_readout) ... ok
 test_search (test_factor.TestFactor.test_search) ... ok
 test_circuits (test_temporal.TemporalTests.test_circuits) ... ok
 test_close_family (test_temporal.TemporalTests.test_close_family) ... ok
+test_even_restricted_calls_share_budget (test_temporal.TemporalTests.test_even_restricted_calls_share_budget) ... ok
 test_locate (test_temporal.TemporalTests.test_locate) ... ok
 test_wheel_and_intervals (test_temporal.TemporalTests.test_wheel_and_intervals) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 23.151s
+Ran 9 tests in 24.426s
 
 OK
 Exhaustive: 10368 blocks; 2800 with duplicate products; 82770 exact segments; 662160 reversible inputs; max 113 gates, 11 segments/block.

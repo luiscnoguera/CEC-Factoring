@@ -11,6 +11,7 @@ on:
       - 'invariants/**'
       - 'spectral/**'
       - 'recursive/**'
+      - 'arithmetic/**'
       - '.github/workflows/reproduce.yml'
   pull_request:
   workflow_dispatch:
@@ -44,6 +45,8 @@ jobs:
           python -m unittest discover -s spectral -v 2>&1 | tee spectral/results.txt
           python spectral/spectral.py | tee -a spectral/results.txt
           python -m unittest discover -s recursive -v 2>&1 | tee recursive/results.txt
+          python -m unittest discover -s arithmetic -v 2>&1 | tee arithmetic/results.txt
+          python -m arithmetic.circuit 10001 2 > arithmetic/resource_counts.json
       - name: Reproduce benchmarks and OpenQASM controls
         run: |
           mkdir -p examples
@@ -71,6 +74,12 @@ jobs:
             invariants/
             spectral/
             recursive/
+            arithmetic/
+            GENERAL.md
+            COMPARISON.md
+            INTERVAL.md
+            OPTIMIZATION.md
+            PHASE.md
             ibm_experiment/
             .github/workflows/
             requirements-ibm.txt
@@ -83,7 +92,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add examples tests/results.txt resource_model/results.txt resource_model/example.txt demo/tests.txt demo/example_10001.json invariants/results.txt spectral/results.txt recursive/results.txt SHA256SUMS.txt
+          git add examples tests/results.txt resource_model/results.txt resource_model/example.txt demo/tests.txt demo/example_10001.json invariants/results.txt spectral/results.txt recursive/results.txt arithmetic/results.txt arithmetic/resource_counts.json SHA256SUMS.txt
           if ! git diff --cached --quiet; then
             git commit -m "Publish verified ideal controls and SHA-256 manifest"
             git push origin HEAD:main

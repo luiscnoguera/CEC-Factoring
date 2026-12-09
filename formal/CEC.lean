@@ -74,7 +74,9 @@ theorem residual_period_iff (T M k : Nat) (hT : 0 < T) :
     have hh : T ∣ g * k :=
       (Nat.dvd_gcd_mul_iff_dvd_mul (k := T) (n := M) (m := k)).2 h
     apply Nat.dvd_of_mul_dvd_mul_left hg
-    simpa only [hfact] using hh
+    change g * (T / g) ∣ g * k
+    rw [hfact]
+    exact hh
   · intro h
     have hh : g * (T / g) ∣ g * k :=
       Nat.mul_dvd_mul (Nat.dvd_refl g) h
@@ -251,9 +253,111 @@ theorem gcd_factor_sound (N x : Nat) (h1 : 1 < Nat.gcd N x)
   apply verified_factor_sound
   exact ⟨h1, h2, Nat.mod_eq_zero_of_dvd (Nat.gcd_dvd_left N x)⟩
 
+
+/-- Any multiple of an annihilating modular period annihilates the base. -/
+theorem mod_power_multiple (N b r : Nat) (hN : 1 < N)
+    (hr : b^r % N = 1) (q : Nat) : b^(r*q) % N = 1 := by
+  induction q with
+  | zero => simp [Nat.mod_eq_of_lt hN]
+  | succ q ih =>
+    rw [Nat.mul_succ, Nat.pow_add, Nat.mul_mod, ih, hr]
+    exact Nat.mod_eq_of_lt hN
+
+/-- A positive minimal modular order divides every annihilating exponent.
+This is a theorem about modular powers, not an assumed order specification. -/
+theorem least_order_iff (N b r k : Nat) (hN : 1 < N)
+    (hrpos : 0 < r) (hr : b^r % N = 1)
+    (hmin : ∀ j : Nat, 0 < j → b^j % N = 1 → r ≤ j) :
+    b^k % N = 1 ↔ r ∣ k := by
+  constructor
+  · intro hk
+    have hrem : b^(k%r)%N = 1 := by
+      calc
+        b^(k%r)%N = ((b^(k%r)%N)*1)%N := by simp
+        _ = ((b^(k%r)%N)*(b^(r*(k/r))%N))%N := by
+          rw [mod_power_multiple N b r hN hr (k/r)]
+        _ = b^k%N := by rw [← Nat.mul_mod, ← Nat.pow_add, Nat.mod_add_div]
+        _ = 1 := hk
+    apply Nat.dvd_of_mod_eq_zero
+    have hlt := Nat.mod_lt k hrpos
+    by_cases hz : k%r = 0
+    · exact hz
+    · have hle := hmin (k%r) (Nat.pos_of_ne_zero hz) hrem
+      omega
+  · rintro ⟨q, rfl⟩
+    exact mod_power_multiple N b r hN hr q
+
+/-- Exact residual order of an actual modular power. -/
+theorem modular_power_order (N b r M k : Nat) (hN : 1 < N)
+    (hrpos : 0 < r) (hr : b^r % N = 1)
+    (hmin : ∀ j : Nat, 0 < j → b^j % N = 1 → r ≤ j) :
+    (b^M)^k % N = 1 ↔ r / Nat.gcd r M ∣ k := by
+  rw [← Nat.pow_mul]
+  exact (least_order_iff N b r (M*k) hN hrpos hr hmin).trans
+    (residual_period_iff r M k hrpos)
+
+/-- Residual local orders divide a certified global residual exponent. -/
+theorem local_residual_divides (r E M : Nat) (hr : 0 < r)
+    (hrE : r ∣ E) (hM : M ∣ E) :
+    r / Nat.gcd r M ∣ E / M := by
+  apply (residual_period_iff r M (E/M) hr).1
+  rw [Nat.mul_div_cancel' hM]
+  exact hrE
+
+/-- A general finite family of periods can be accumulated by lcm. -/
+def familyExponent : List Nat → Nat
+  | [] => 1
+  | r :: rs => Nat.lcm r (familyExponent rs)
+
+theorem family_exponent_iff (rs : List Nat) (k : Nat) :
+    familyExponent rs ∣ k ↔ ∀ r, r ∈ rs → r ∣ k := by
+  induction rs with
+  | nil => simp [familyExponent]
+  | cons r rs ih =>
+    constructor
+    · intro h t ht
+      rcases List.mem_cons.mp ht with ht | ht
+      · subst t
+        exact Nat.dvd_trans (Nat.dvd_lcm_left r (familyExponent rs)) h
+      · have htail : familyExponent rs ∣ k :=
+          Nat.dvd_trans (Nat.dvd_lcm_right r (familyExponent rs)) h
+        exact ih.mp htail t ht
+    · intro h
+      exact Nat.lcm_dvd (h r (List.mem_cons_self ..))
+        (ih.mpr (fun t ht => h t (List.mem_cons_of_mem r ht)))
+
+/-- If the new stride is divisible by s times the previous stride,
+the quotient's public upper bound contracts by at least s. -/
+theorem quotient_bound_contract (U D Dnext s : Nat)
+    (hD : 0 < D) (hs : 0 < s) (hDnext : 0 < Dnext)
+    (h : D*s ∣ Dnext) :
+    U / Dnext ≤ (U / D) / s := by
+  rw [Nat.div_div_eq_div_mul]
+  exact Nat.div_le_div_left (Nat.le_of_dvd hDnext h) (Nat.mul_pos hD hs)
+
+/-- Integer numerator and denominator for the prime-tail expression in RESEARCH.md.
+These verify the budget arithmetic, not the probabilistic derivation of the bound. -/
+def tailNum (k : Nat) : Nat :=
+  3^k * 9^k * 5^k * (2*(k-1)) +
+  5^k * 4^k * 5^k * (2*(k-1)) +
+  2^k * 4^k * 9^k * (2*(k-1)+5)
+
+def tailDen (k : Nat) : Nat := 4^k * 9^k * 5^k * (2*(k-1))
+
+theorem acquisition_budget_13 : 40 * tailNum 13 ≤ tailDen 13 := by
+  decide
+
+theorem acquisition_budget_12_insufficient : tailDen 12 < 40 * tailNum 12 := by
+  decide
+
+theorem padding_10_sufficient : 40 * 13 ≤ 2 * (2^(10-1)-1) := by decide
+
+theorem padding_9_insufficient : 2 * (2^(9-1)-1) < 40 * 13 := by decide
+
+
 end Arithmetic
 
--- Closed arithmetic checks use kernel-checked decidability, not native_decide.
+-- Closed arithmetic checks use kernel-checked decidability.
 example : (2 * 30) * Nat.gcd (2 * 30) (1067 - 1) ∣ 10 * 96 := by decide
 example : (2 * 240) * Nat.gcd (2 * 240) (1067 - 1) = 10 * 96 := by decide
 example : (1067 - 1) / (2 * 30) = 17 := by decide
@@ -266,6 +370,12 @@ example : VerifiedFactor 1067 11 := by
 #print axioms lift_verified
 #print axioms residual_period_iff
 #print axioms powered_annihilator
+#print axioms least_order_iff
+#print axioms modular_power_order
+#print axioms family_exponent_iff
+#print axioms local_residual_divides
+#print axioms quotient_bound_contract
+#print axioms acquisition_budget_13
 #print axioms compact_update
 #print axioms public_bound
 #print axioms semiprime_compaction

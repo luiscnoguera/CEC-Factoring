@@ -107,3 +107,21 @@ class QuotientTests(unittest.TestCase):
                 if st.factor:break
             st.compact()
             self.assertTrue(st.factor is not None and 1<st.factor<N and N%st.factor==0)
+
+    def test_certified_initialization(self):
+        from unittest.mock import patch
+        from certified.controller import split_from_relations
+        from fractions import Fraction
+        with patch('certified.controller._split_from_module',return_value=(5,[])) as fallback:
+            factor,trace,info=split_from_relations(35,[11],[[3]],seed=2)
+            self.assertEqual(info['certified_M'],3)
+            self.assertEqual(info['initial_bound'],5)
+            fallback.assert_called_once_with(35,2,Fraction(1,10),None,3)
+            self.assertEqual(factor,5)
+        factor,trace,info=split_from_relations(35,[11],[[3]],seed=2)
+        self.assertEqual(info['certified_M'],3)
+        self.assertTrue(factor is None or 1<factor<35 and 35%factor==0)
+        # False relation cannot introduce a false exponent certificate.
+        with patch('certified.controller._split_from_module',return_value=(None,[])) as fallback:
+            factor,trace,info=split_from_relations(35,[11],[[1]])
+            self.assertEqual(info['certified_M'],1)

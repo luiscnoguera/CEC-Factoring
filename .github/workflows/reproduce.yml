@@ -7,6 +7,7 @@ on:
       - 'benchmark.py'
       - 'resource_model/**'
       - 'demo/**'
+      - 'invariants/**'
       - '.github/workflows/reproduce.yml'
   pull_request:
   workflow_dispatch:
@@ -33,6 +34,8 @@ jobs:
           python -m resource_model.model | tee resource_model/example.txt
           python -m unittest demo.test_demo -v 2>&1 | tee demo/tests.txt
           python -m demo.run 10001 --known-composite --output demo/example_10001.json
+          python -m unittest discover -s invariants -v 2>&1 | tee invariants/results.txt
+          python invariants/invariants.py | tee -a invariants/results.txt
       - name: Reproduce benchmarks and OpenQASM controls
         run: |
           mkdir -p examples
@@ -57,6 +60,7 @@ jobs:
             cec_factor/
             resource_model/
             demo/
+            invariants/
             requirements-ibm.txt
             tests/
             benchmark.py
@@ -67,7 +71,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add examples tests/results.txt resource_model/results.txt resource_model/example.txt demo/tests.txt demo/example_10001.json SHA256SUMS.txt
+          git add examples tests/results.txt resource_model/results.txt resource_model/example.txt demo/tests.txt demo/example_10001.json invariants/results.txt SHA256SUMS.txt
           if ! git diff --cached --quiet; then
             git commit -m "Publish verified ideal controls and SHA-256 manifest"
             git push origin HEAD:main

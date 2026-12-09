@@ -1,0 +1,278 @@
+{
+  "N": 10001,
+  "status": "verified_factor",
+  "factors": [
+    73,
+    137
+  ],
+  "trace": [
+    {
+      "interval": [
+        2,
+        51
+      ],
+      "route": "fermat",
+      "candidates": 2,
+      "direct_candidates": 49,
+      "blocks": 1,
+      "bit": 0,
+      "segments": 14
+    },
+    {
+      "interval": [
+        51,
+        76
+      ],
+      "route": "fermat",
+      "candidates": 1,
+      "direct_candidates": 25,
+      "blocks": 1,
+      "bit": 1,
+      "segments": 6
+    },
+    {
+      "interval": [
+        51,
+        63
+      ],
+      "route": "fermat",
+      "candidates": 0,
+      "direct_candidates": 12,
+      "blocks": 0,
+      "bit": 0,
+      "segments": 0
+    },
+    {
+      "interval": [
+        63,
+        69
+      ],
+      "route": "fermat",
+      "candidates": 0,
+      "direct_candidates": 6,
+      "blocks": 0,
+      "bit": 0,
+      "segments": 0
+    },
+    {
+      "interval": [
+        69,
+        72
+      ],
+      "route": "fermat",
+      "candidates": 0,
+      "direct_candidates": 3,
+      "blocks": 0,
+      "bit": 0,
+      "segments": 0
+    },
+    {
+      "interval": [
+        72,
+        74
+      ],
+      "route": "fermat",
+      "candidates": 1,
+      "direct_candidates": 2,
+      "blocks": 1,
+      "bit": 1,
+      "segments": 6
+    },
+    {
+      "interval": [
+        72,
+        73
+      ],
+      "route": "fermat",
+      "candidates": 0,
+      "direct_candidates": 1,
+      "blocks": 0,
+      "bit": 0,
+      "segments": 0
+    }
+  ],
+  "bisection_bound": 7,
+  "composite_promise": true,
+  "mode": "exact_ideal_simulator",
+  "backend": null,
+  "circuits": 28,
+  "groups": 4,
+  "hardware_job_attempts": 0,
+  "hardware_shots_requested": 0,
+  "hardware_shots_returned": 0,
+  "requested_shots_per_circuit": 101,
+  "agreement": "13/20",
+  "elapsed_s": 0.008482220000004759,
+  "records": [
+    {
+      "label": "controls",
+      "segments": 2,
+      "bits": [
+        0,
+        1
+      ],
+      "counts": null,
+      "job_id": null,
+      "native": null,
+      "abstract_gates": [
+        17,
+        29
+      ],
+      "qasm_sha256": [
+        "7c9326290a9237c558e5348a1382b0a7b76a3c56d021133ac620ba47420e2282",
+        "efcd83b70905e73993ad1f704e12c11f826602d0a3c600e4fc8dc3c330629d53"
+      ],
+      "elapsed_s": 0.00016050100000342127
+    },
+    {
+      "label": {
+        "interval": [
+          2,
+          51
+        ],
+        "route": "fermat",
+        "block": [
+          1,
+          3
+        ]
+      },
+      "segments": 14,
+      "bits": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "counts": null,
+      "job_id": null,
+      "native": null,
+      "abstract_gates": [
+        89,
+        89,
+        95,
+        83,
+        95,
+        89,
+        89,
+        89,
+        101,
+        95,
+        83,
+        83,
+        89,
+        83
+      ],
+      "qasm_sha256": [
+        "aa73250490453e4abd54a59b8111d7861ad947d60eccbc2f63297d78891f8c92",
+        "b0c2d6e51a3f1feed76ba6cb1fe807011c2ba1caee5d45f73be4ebec994e36da",
+        "c5e4758d08144dfe0c2d2686ce1a1fb39b61fce970d653f0b2d8d240ef04bfa3",
+        "46b1738df0260ae1658412134108ed9bc0f4776e354ce1540f28e0b726463156",
+        "4d7712194286b22ee666f9950d91224b2f5e7b31deb0877ceba7464c08b45bee",
+        "d5aad4dc01867c83bf9dd61993a1be13b2b6f79c053836267b136a5ed5ded81c",
+        "f2e544521ea9942b425677508ac90dc3e01958d851d6304c9cabdca5a33cc7e3",
+        "09f77eb9fc7c1505afc7ce4fca7be70a2badddd37439642c9a46c21139844026",
+        "6e11b3e602e0afc832f4be5fe68ff3e5feef0a25d5690e24af334fa66691090e",
+        "c5e4758d08144dfe0c2d2686ce1a1fb39b61fce970d653f0b2d8d240ef04bfa3",
+        "46b1738df0260ae1658412134108ed9bc0f4776e354ce1540f28e0b726463156",
+        "46b1738df0260ae1658412134108ed9bc0f4776e354ce1540f28e0b726463156",
+        "aa73250490453e4abd54a59b8111d7861ad947d60eccbc2f63297d78891f8c92",
+        "3d01daddb07557811fb546abc7a7993d03369a1fbf1712a8bd5081878c823368"
+      ],
+      "elapsed_s": 0.0034264740000011784
+    },
+    {
+      "label": {
+        "interval": [
+          51,
+          76
+        ],
+        "route": "fermat",
+        "block": [
+          0,
+          1
+        ]
+      },
+      "segments": 6,
+      "bits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "counts": null,
+      "job_id": null,
+      "native": null,
+      "abstract_gates": [
+        89,
+        83,
+        77,
+        83,
+        89,
+        83
+      ],
+      "qasm_sha256": [
+        "b84c62f234cef59c79e4561cc32f7f7a5e01e3a6bd406a1ef6bae9900d9c1b62",
+        "7c6df787b31a95769ae0ae1760a3cdb2c81454d45c0927775cd51aed5f54a344",
+        "a2c3146f8e746aa9744a16322bbb3093d5b522f3a39eb2349fa767a208dc8722",
+        "a50264ded9ed269c8084b62a9f76d3c704b9e2e6a68d8284e681a83f0ce1aae1",
+        "609f2ab49768e80869d7472ae70678d72742c66db8edbf935d9de9b222ad348f",
+        "7c6df787b31a95769ae0ae1760a3cdb2c81454d45c0927775cd51aed5f54a344"
+      ],
+      "elapsed_s": 0.001194228999999325
+    },
+    {
+      "label": {
+        "interval": [
+          72,
+          74
+        ],
+        "route": "fermat",
+        "block": [
+          0,
+          1
+        ]
+      },
+      "segments": 6,
+      "bits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "counts": null,
+      "job_id": null,
+      "native": null,
+      "abstract_gates": [
+        89,
+        83,
+        77,
+        83,
+        89,
+        83
+      ],
+      "qasm_sha256": [
+        "b84c62f234cef59c79e4561cc32f7f7a5e01e3a6bd406a1ef6bae9900d9c1b62",
+        "7c6df787b31a95769ae0ae1760a3cdb2c81454d45c0927775cd51aed5f54a344",
+        "a2c3146f8e746aa9744a16322bbb3093d5b522f3a39eb2349fa767a208dc8722",
+        "a50264ded9ed269c8084b62a9f76d3c704b9e2e6a68d8284e681a83f0ce1aae1",
+        "609f2ab49768e80869d7472ae70678d72742c66db8edbf935d9de9b222ad348f",
+        "7c6df787b31a95769ae0ae1760a3cdb2c81454d45c0927775cd51aed5f54a344"
+      ],
+      "elapsed_s": 0.0011783349999987536
+    }
+  ]
+}

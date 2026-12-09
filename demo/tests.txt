@@ -1,0 +1,13 @@
+test_default (demo.test_demo.DemoTests.test_default) ... ok
+test_full_range (demo.test_demo.DemoTests.test_full_range) ... ok
+test_ibm_adapter_mock (demo.test_demo.DemoTests.test_ibm_adapter_mock) ... 11 full-domain controls, including primes and even composites
+IBM job: mock-job
+ok
+test_intervals (demo.test_demo.DemoTests.test_intervals) ... ok
+test_unknown_and_budget (demo.test_demo.DemoTests.test_unknown_and_budget) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.348s
+
+OK
+Exact adaptive interval comparisons: 1581

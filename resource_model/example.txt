@@ -1,0 +1,2 @@
+Hypothetical schedule: {'parallel': 16, 'decisions': 3072, 'batches': 1024, 'shots_total': 297984, 'quantum_seconds': Fraction(12416, 125), 'total_seconds': Fraction(12416, 125)} shots per decision: 97
+Exact union bound <= delta: True

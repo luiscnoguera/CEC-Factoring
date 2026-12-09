@@ -1,0 +1,15 @@
+test_bisection_bound (resource_model.test_model.ResourceTests.test_bisection_bound) ... ok
+test_digital_roots_and_crt (resource_model.test_model.ResourceTests.test_digital_roots_and_crt) ... ok
+test_noise (resource_model.test_model.ResourceTests.test_noise) ... ok
+test_prime_formula (resource_model.test_model.ResourceTests.test_prime_formula) ... ok
+test_schedule (resource_model.test_model.ResourceTests.test_schedule) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.332s
+
+OK
+Bisection target cases: 125250
+CRT interval comparisons: 195
+Exact error budget comparisons: 24
+Prime formula cases: 1034
+Schedule checks: 6

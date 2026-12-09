@@ -176,8 +176,7 @@ theorem gcd_lcm_sum (A B : Nat) (hApos : 0 < A) :
     calc
       A + B + A * B = g*a + g*b + (g*a)*(g*b) := by rw [hA, hB]
       _ = g * (a + b + g * (a * b)) := by
-        simp only [Nat.mul_add]
-        ac_rfl
+        simp only [Nat.mul_add] <;> ac_rfl
   calc
     Nat.gcd (Nat.lcm A B) (A+B+A*B) =
         Nat.gcd (g*(a*b)) (g*(a+b+g*(a*b))) := by rw [hL, hS]
@@ -239,13 +238,12 @@ theorem verified_factor_sound (N d : Nat) (h : VerifiedFactor N d) :
   obtain ⟨hd, hlt, hmod⟩ := h
   obtain ⟨q, hq⟩ := Nat.dvd_of_mod_eq_zero hmod
   refine ⟨q, hd, ?_, hq.symm⟩
-  by_contra hn
-  have hh : q = 0 ∨ q = 1 := by omega
-  rcases hh with h0 | h1
-  · simp [h0] at hq
-    omega
-  · simp [h1] at hq
-    omega
+  cases q with
+  | zero => simp at hq; omega
+  | succ q =>
+    cases q with
+    | zero => simp at hq; omega
+    | succ q => omega
 
 theorem gcd_factor_sound (N x : Nat) (h1 : 1 < Nat.gcd N x)
     (h2 : Nat.gcd N x < N) :
@@ -259,7 +257,8 @@ end Arithmetic
 example : (2 * 30) * Nat.gcd (2 * 30) (1067 - 1) ∣ 10 * 96 := by decide
 example : (2 * 240) * Nat.gcd (2 * 240) (1067 - 1) = 10 * 96 := by decide
 example : (1067 - 1) / (2 * 30) = 17 := by decide
-example : VerifiedFactor 1067 11 := by decide
+example : VerifiedFactor 1067 11 := by
+  exact ⟨by decide, by decide, by decide⟩
 
 -- Review the transitive trusted assumptions of the main results in CI.
 #print axioms preimage_composition
